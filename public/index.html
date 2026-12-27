@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Art Studio Portfolio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <div class="ambient-glow ambient-glow-1" aria-hidden="true"></div>
+  <div class="ambient-glow ambient-glow-2" aria-hidden="true"></div>
+
+  <!-- Navigation -->
+  <header class="navbar" id="navbar">
+    <div class="container nav-inner">
+      <a href="#top" class="brand" id="nav-brand">
+        <span class="brand-dot"></span>
+        <span id="nav-brand-name">Atelier</span>
+      </a>
+      <nav class="nav-links" aria-label="Điều hướng chính">
+        <a href="#gallery">Bộ sưu tập</a>
+        <a href="#socials">Mạng xã hội</a>
+        <a href="#commissions">Commission</a>
+        <a href="#contact">Liên hệ</a>
+      </nav>
+      <div class="nav-actions">
+        <span class="status-pill" id="nav-commission-pill">
+          <span class="pulse-dot"></span>
+          <span id="nav-commission-text">Đang mở</span>
+        </span>
+        <a href="/admin.html" class="btn-admin-link" title="Quản trị nội dung">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>Quản trị</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero / Artist Profile -->
+  <main id="top">
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-avatar-wrap">
+          <div class="avatar-ring">
+            <img id="profile-avatar" src="" alt="Artist Avatar" />
+          </div>
+          <div class="hero-meta-badges">
+            <span class="meta-chip" id="profile-location">Việt Nam</span>
+            <span class="meta-chip" id="profile-handle">@handle</span>
+          </div>
+        </div>
+
+        <div class="hero-content">
+          <p class="eyebrow" id="profile-role">Họa sĩ Minh họa & Nhiếp ảnh gia</p>
+          <h1 class="hero-title" id="profile-name">Atelier Nocturne</h1>
+          <p class="hero-bio" id="profile-bio"></p>
+
+          <div class="hero-cta">
+            <a href="#gallery" class="btn btn-primary">Khám phá tác phẩm</a>
+            <a href="#commissions" class="btn btn-secondary">Bảng giá Commission</a>
+          </div>
+
+          <div class="hero-quick-socials" id="hero-quick-socials" aria-label="Liên kết nhanh mạng xã hội"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Artworks & Photos Gallery -->
+    <section class="section" id="gallery">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <p class="section-eyebrow">EXHIBITION</p>
+            <h2 class="section-title">Bộ Sưu Tập Tranh & Ảnh</h2>
+          </div>
+          <div class="gallery-controls">
+            <div class="search-box">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+              <input type="search" id="gallery-search" placeholder="Tìm theo tên, tag..." autocomplete="off" />
+            </div>
+          </div>
+        </div>
+
+        <div class="filter-bar" id="category-filters" role="tablist" aria-label="Lọc theo danh mục"></div>
+
+        <div class="gallery-grid" id="gallery-grid"></div>
+        <div class="empty-state hidden" id="gallery-empty">
+          <p>Không tìm thấy tác phẩm nào phù hợp.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Social Links Hub -->
+    <section class="section section-alt" id="socials">
+      <div class="container">
+        <div class="section-header centered">
+          <p class="section-eyebrow">CONNECT</p>
+          <h2 class="section-title">Các Kênh Mạng Xã Hội</h2>
+          <p class="section-subtitle">Theo dõi quá trình sáng tác, tranh mới nhất và kết nối trực tiếp với mình trên các nền tảng.</p>
+        </div>
+
+        <div class="socials-grid" id="socials-grid"></div>
+      </div>
+    </section>
+
+    <!-- Commissions & Pricing -->
+    <section class="section" id="commissions">
+      <div class="container">
+        <div class="section-header centered">
+          <p class="section-eyebrow">COMMISSIONS</p>
+          <h2 class="section-title">Nhận Vẽ & Bảng Giá</h2>
+          <p class="section-subtitle" id="commission-intro"></p>
+          <div class="commission-status-banner" id="commission-status-banner">
+            <span class="pulse-dot"></span>
+            <strong id="commission-status-label">Đang mở Commission</strong>
+            <span class="divider-dot">•</span>
+            <span id="commission-slots-text"></span>
+          </div>
+        </div>
+
+        <div class="pricing-grid" id="pricing-grid"></div>
+
+        <div class="terms-card">
+          <h3>Quy Trình & Điều Khoản</h3>
+          <ul class="terms-list" id="terms-list"></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section class="section section-alt" id="contact">
+      <div class="container">
+        <div class="contact-panel">
+          <div class="contact-info">
+            <p class="section-eyebrow">INQUIRIES</p>
+            <h2 class="section-title">Liên Hệ & Đặt Tranh</h2>
+            <p class="contact-note" id="contact-note"></p>
+          </div>
+          <div class="contact-actions">
+            <div class="email-box">
+              <span class="email-label">Email trực tiếp</span>
+              <a href="#" id="contact-email-link" class="email-value">contact@atelier.art</a>
+            </div>
+            <div class="contact-btn-row">
+              <button type="button" class="btn btn-primary" id="copy-email-btn">Sao chép Email</button>
+              <a href="#" id="send-email-btn" class="btn btn-secondary">Gửi thư ngay</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <p>© <span id="footer-year"></span> <span id="footer-name">Atelier Nocturne</span>. All rights reserved.</p>
+      <a href="/admin.html" class="footer-admin">Trang quản trị →</a>
+    </div>
+  </footer>
+
+  <!-- Fullscreen Lightbox Modal -->
+  <div class="lightbox hidden" id="lightbox" role="dialog" aria-modal="true" aria-label="Xem tác phẩm phóng to">
+    <button type="button" class="lightbox-close" id="lightbox-close" aria-label="Đóng">✕</button>
+    <button type="button" class="lightbox-nav lightbox-prev" id="lightbox-prev" aria-label="Tác phẩm trước">‹</button>
+    <button type="button" class="lightbox-nav lightbox-next" id="lightbox-next" aria-label="Tác phẩm tiếp theo">›</button>
+
+    <div class="lightbox-content">
+      <div class="lightbox-image-stage" id="lightbox-stage">
+        <img id="lightbox-img" src="" alt="" />
+      </div>
+      <aside class="lightbox-details">
+        <div class="lightbox-meta-top">
+          <span class="badge-gold" id="lightbox-category"></span>
+          <span class="lightbox-year" id="lightbox-year"></span>
+        </div>
+        <h3 id="lightbox-title"></h3>
+        <p class="lightbox-medium" id="lightbox-medium"></p>
+        <p class="lightbox-desc" id="lightbox-desc"></p>
+        <div class="lightbox-tags" id="lightbox-tags"></div>
+        <div class="lightbox-hint">Nhấn vào ảnh để phóng to / thu nhỏ • Dùng phím ← → để chuyển tranh</div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast hidden" id="toast"></div>
+
+  <script src="/js/icons.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>

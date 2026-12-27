@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quản Trị Studio — Art Portfolio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700&family=Cormorant+Garamond:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/admin.css" />
+</head>
+<body>
+  <!-- Login View -->
+  <div class="login-screen" id="login-screen">
+    <div class="login-card">
+      <div class="login-badge">STUDIO ADMIN</div>
+      <h1>Đăng Nhập Quản Trị</h1>
+      <p class="login-sub">Quản lý tranh ảnh, liên kết mạng xã hội và bảng giá Commission của bạn.</p>
+
+      <form id="login-form" class="form-stack">
+        <div class="field">
+          <label for="login-password">Mật khẩu quản trị</label>
+          <input type="password" id="login-password" placeholder="Nhập mật khẩu..." required autofocus />
+        </div>
+        <p class="default-pw-hint hidden" id="default-pw-hint">
+          Mật khẩu mặc định lần đầu: <code>admin123</code> (bạn có thể đổi trong mục Bảo mật).
+        </p>
+        <p class="error-msg hidden" id="login-error"></p>
+        <button type="submit" class="btn btn-primary full-width">Đăng nhập</button>
+      </form>
+
+      <a href="/" class="back-link">← Quay lại trang Portfolio</a>
+    </div>
+  </div>
+
+  <!-- Admin App Shell -->
+  <div class="admin-shell hidden" id="admin-shell">
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <span class="brand-dot"></span>
+        <div>
+          <div class="sidebar-title">Studio Admin</div>
+          <div class="sidebar-sub" id="sidebar-artist-name">Atelier</div>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav" id="sidebar-nav">
+        <button type="button" class="nav-item active" data-tab="artworks">
+          <span>🖼️</span> Tranh & Ảnh
+        </button>
+        <button type="button" class="nav-item" data-tab="profile">
+          <span>👤</span> Hồ sơ cá nhân
+        </button>
+        <button type="button" class="nav-item" data-tab="socials">
+          <span>🔗</span> Mạng xã hội
+        </button>
+        <button type="button" class="nav-item" data-tab="commissions">
+          <span>✦</span> Commission & Giá
+        </button>
+        <button type="button" class="nav-item" data-tab="security">
+          <span>🔒</span> Bảo mật & Sao lưu
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <a href="/" target="_blank" class="btn btn-secondary full-width">Xem trang web ↗</a>
+        <button type="button" id="logout-btn" class="btn btn-ghost full-width">Đăng xuất</button>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <!-- TAB 1: ARTWORKS -->
+      <section class="tab-panel active" id="tab-artworks">
+        <div class="panel-header">
+          <div>
+            <h2>Quản Lý Tranh & Ảnh</h2>
+            <p>Tải ảnh trực tiếp từ máy tính, phân loại album và chỉnh sửa thông tin tác phẩm.</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head-row">
+            <h3 id="artwork-form-heading">Đăng tác phẩm mới</h3>
+            <button type="button" class="btn btn-ghost btn-sm hidden" id="cancel-edit-artwork-btn">Hủy chỉnh sửa</button>
+          </div>
+
+          <form id="artwork-form" class="artwork-form-grid">
+            <input type="hidden" id="art-edit-id" value="" />
+
+            <div class="upload-column">
+              <div class="dropzone" id="art-dropzone">
+                <input type="file" id="art-file-input" accept="image/*" hidden />
+                <div class="dropzone-placeholder" id="art-dropzone-placeholder">
+                  <div class="dropzone-icon">⬆</div>
+                  <strong>Kéo thả tranh/ảnh vào đây</strong>
+                  <span>hoặc nhấn để chọn tệp (JPG, PNG, WEBP — tối đa 20MB)</span>
+                </div>
+                <img id="art-preview-img" class="dropzone-preview hidden" src="" alt="Preview" />
+              </div>
+              <div class="field" style="margin-top: 12px;">
+                <label for="art-image-url">Hoặc dán đường dẫn ảnh (tự điền khi tải lên)</label>
+                <input type="text" id="art-image-url" placeholder="/uploads/... hoặc https://..." required />
+              </div>
+            </div>
+
+            <div class="fields-column">
+              <div class="field">
+                <label for="art-title">Tiêu đề tác phẩm *</label>
+                <input type="text" id="art-title" placeholder="VD: Ánh Trăng Đêm..." required />
+              </div>
+
+              <div class="field-row">
+                <div class="field">
+                  <label for="art-category">Danh mục / Album</label>
+                  <select id="art-category"></select>
+                </div>
+                <div class="field">
+                  <label for="art-year">Năm sáng tác</label>
+                  <input type="text" id="art-year" placeholder="2026" />
+                </div>
+              </div>
+
+              <div class="field-row">
+                <div class="field">
+                  <label for="art-medium">Chất liệu / Phong cách</label>
+                  <input type="text" id="art-medium" placeholder="VD: Digital Painting, Film 35mm..." />
+                </div>
+                <div class="field">
+                  <label for="art-tags">Tags (cách nhau bằng dấu phẩy)</label>
+                  <input type="text" id="art-tags" placeholder="portrait, fantasy, night" />
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="art-desc">Mô tả tác phẩm</label>
+                <textarea id="art-desc" rows="3" placeholder="Chia sẻ câu chuyện hoặc ghi chú về bức tranh/ảnh này..."></textarea>
+              </div>
+
+              <div class="form-actions">
+                <button type="submit" class="btn btn-primary" id="art-submit-btn">Đăng tác phẩm</button>
+              </div>
+            </div>
+          </form>
+        </div>
+
+        <!-- Category Manager -->
+        <div class="card">
+          <h3>Danh mục / Album trưng bày</h3>
+          <div class="category-chips" id="admin-category-chips"></div>
+          <form id="add-category-form" class="inline-form">
+            <input type="text" id="new-category-input" placeholder="Thêm danh mục mới (VD: Fanart, Film, OC)..." />
+            <button type="submit" class="btn btn-secondary">Thêm mục</button>
+          </form>
+        </div>
+
+        <!-- Existing Artworks List -->
+        <div class="card">
+          <div class="card-head-row">
+            <h3>Danh sách tác phẩm (<span id="artworks-count">0</span>)</h3>
+          </div>
+          <div class="admin-art-grid" id="admin-art-grid"></div>
+        </div>
+      </section>
+
+      <!-- TAB 2: PROFILE -->
+      <section class="tab-panel" id="tab-profile">
+        <div class="panel-header">
+          <div>
+            <h2>Hồ Sơ Cá Nhân</h2>
+            <p>Cập nhật ảnh đại diện, tên nghệ danh, tiểu sử và thông tin liên hệ hiển thị trên trang chủ.</p>
+          </div>
+        </div>
+
+        <form id="profile-form" class="card form-stack">
+          <div class="avatar-upload-row">
+            <img id="admin-avatar-preview" class="admin-avatar-img" src="" alt="Avatar" />
+            <div>
+              <input type="file" id="avatar-file-input" accept="image/*" hidden />
+              <button type="button" class="btn btn-secondary" id="avatar-upload-btn">Tải ảnh đại diện mới</button>
+              <p class="field-hint">Nên dùng ảnh vuông (1:1), tối thiểu 400×400px.</p>
+              <input type="hidden" id="prof-avatar" />
+            </div>
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="prof-name">Tên nghệ danh / Studio</label>
+              <input type="text" id="prof-name" required />
+            </div>
+            <div class="field">
+              <label for="prof-handle">Handle (@username)</label>
+              <input type="text" id="prof-handle" placeholder="@ten_cua_ban" />
+            </div>
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="prof-role">Vai trò / Chức danh</label>
+              <input type="text" id="prof-role" placeholder="VD: Họa sĩ Minh họa & Nhiếp ảnh gia" />
+            </div>
+            <div class="field">
+              <label for="prof-location">Địa điểm</label>
+              <input type="text" id="prof-location" placeholder="Việt Nam" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="prof-bio">Giới thiệu ngắn (Bio)</label>
+            <textarea id="prof-bio" rows="3"></textarea>
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="prof-email">Email liên hệ</label>
+              <input type="email" id="prof-email" />
+            </div>
+            <div class="field">
+              <label for="prof-contact-note">Ghi chú liên hệ</label>
+              <input type="text" id="prof-contact-note" />
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Lưu hồ sơ</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- TAB 3: SOCIALS -->
+      <section class="tab-panel" id="tab-socials">
+        <div class="panel-header">
+          <div>
+            <h2>Liên Kết Mạng Xã Hội</h2>
+            <p>Thêm, sắp xếp hoặc ẩn/hiện các đường link dẫn tới Facebook, Instagram, TikTok, Pixiv, X, YouTube...</p>
+          </div>
+          <button type="button" class="btn btn-secondary" id="add-social-btn">+ Thêm kênh MXH</button>
+        </div>
+
+        <div class="card">
+          <div class="socials-editor-list" id="socials-editor-list"></div>
+          <div class="form-actions" style="margin-top: 20px;">
+            <button type="button" class="btn btn-primary" id="save-socials-btn">Lưu danh sách MXH</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: COMMISSIONS -->
+      <section class="tab-panel" id="tab-commissions">
+        <div class="panel-header">
+          <div>
+            <h2>Commission & Bảng Giá</h2>
+            <p>Bật/tắt trạng thái nhận tranh, quản lý các gói dịch vụ và điều khoản đặt vẽ.</p>
+          </div>
+        </div>
+
+        <div class="card form-stack">
+          <div class="field-row">
+            <div class="field">
+              <label for="comm-status">Trạng thái nhận Commission</label>
+              <select id="comm-status">
+                <option value="open">Đang mở (Open)</option>
+                <option value="waitlist">Danh sách chờ (Waitlist)</option>
+                <option value="closed">Tạm đóng (Closed)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="comm-slots">Thông báo số slot</label>
+              <input type="text" id="comm-slots" placeholder="VD: Còn 3/5 slot trong tháng này" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="comm-intro">Lời giới thiệu mục Commission</label>
+            <textarea id="comm-intro" rows="2"></textarea>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head-row">
+            <h3>Các gói dịch vụ / Bảng giá</h3>
+            <button type="button" class="btn btn-secondary btn-sm" id="add-package-btn">+ Thêm gói</button>
+          </div>
+          <div class="packages-editor-list" id="packages-editor-list"></div>
+        </div>
+
+        <div class="card form-stack">
+          <div class="field">
+            <label for="comm-terms">Quy trình & Điều khoản (mỗi dòng là 1 mục)</label>
+            <textarea id="comm-terms" rows="5"></textarea>
+          </div>
+          <div class="form-actions">
+            <button type="button" class="btn btn-primary" id="save-commissions-btn">Lưu thông tin Commission</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5: SECURITY & BACKUP -->
+      <section class="tab-panel" id="tab-security">
+        <div class="panel-header">
+          <div>
+            <h2>Bảo Mật & Sao Lưu</h2>
+            <p>Đổi mật khẩu đăng nhập trang quản trị và tải bản sao lưu dữ liệu.</p>
+          </div>
+        </div>
+
+        <form id="password-form" class="card form-stack" style="max-width: 520px;">
+          <h3>Đổi mật khẩu quản trị</h3>
+          <div class="field">
+            <label for="pw-current">Mật khẩu hiện tại</label>
+            <input type="password" id="pw-current" required />
+          </div>
+          <div class="field">
+            <label for="pw-new">Mật khẩu mới (tối thiểu 6 ký tự)</label>
+            <input type="password" id="pw-new" minlength="6" required />
+          </div>
+          <div class="field">
+            <label for="pw-confirm">Nhập lại mật khẩu mới</label>
+            <input type="password" id="pw-confirm" minlength="6" required />
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Cập nhật mật khẩu</button>
+          </div>
+        </form>
+
+        <div class="card" style="max-width: 520px;">
+          <h3>Sao lưu dữ liệu</h3>
+          <p class="field-hint" style="margin: 8px 0 16px;">Tải toàn bộ thông tin hồ sơ, danh sách tranh, link MXH và bảng giá về máy dưới dạng tệp JSON.</p>
+          <button type="button" class="btn btn-secondary" id="backup-btn">Tải tệp sao lưu (.json)</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast hidden" id="toast"></div>
+
+  <script src="/js/icons.js"></script>
+  <script src="/js/admin.js"></script>
+</body>
+</html>
