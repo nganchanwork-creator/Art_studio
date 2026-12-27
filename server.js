@@ -185,6 +185,7 @@ app.put('/api/profile', requireAuth, async (req, res, next) => {
       location: String(incoming.location ?? db.profile.location).trim(),
       email: String(incoming.email ?? db.profile.email).trim(),
       avatar: String(incoming.avatar ?? db.profile.avatar).trim(),
+      commissionUrl: String(incoming.commissionUrl ?? db.profile.commissionUrl ?? '').trim(),
       contactNote: String(incoming.contactNote ?? db.profile.contactNote).trim()
     };
     await writeDb(db);
@@ -192,6 +193,33 @@ app.put('/api/profile', requireAuth, async (req, res, next) => {
       await deleteImageIfUnused(prevAvatar, db);
     }
     res.json(db.profile);
+  } catch (err) {
+    next(err);
+  }
+});
+
+// Backgrounds update (Desktop & Mobile hero slideshow)
+app.put('/api/backgrounds', requireAuth, async (req, res, next) => {
+  try {
+    const db = req.db;
+    const incoming = req.body || {};
+    const prevAll = [...(db.backgrounds?.desktop || []), ...(db.backgrounds?.mobile || [])];
+    const desktop = Array.isArray(incoming.desktop)
+      ? incoming.desktop.map((u) => String(u).trim()).filter(Boolean)
+      : db.backgrounds?.desktop || [];
+    const mobile = Array.isArray(incoming.mobile)
+      ? incoming.mobile.map((u) => String(u).trim()).filter(Boolean)
+      : db.backgrounds?.mobile || [];
+
+    db.backgrounds = { desktop, mobile };
+    await writeDb(db);
+
+    for (const oldUrl of prevAll) {
+      if (!desktop.includes(oldUrl) && !mobile.includes(oldUrl)) {
+        await deleteImageIfUnused(oldUrl, db);
+      }
+    }
+    res.json(db.backgrounds);
   } catch (err) {
     next(err);
   }

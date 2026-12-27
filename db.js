@@ -29,6 +29,52 @@ function verifyPassword(password, salt, expectedHash) {
   return crypto.timingSafeEqual(Buffer.from(hash, 'hex'), Buffer.from(expectedHash, 'hex'));
 }
 
+const DEFAULT_BACKGROUNDS = {
+  desktop: [
+    '/backgrounds/bg1.webp',
+    '/backgrounds/bg2.webp',
+    '/backgrounds/bg3.webp',
+    '/backgrounds/bg4.webp',
+    '/backgrounds/bg5.webp',
+    '/backgrounds/bg6.webp'
+  ],
+  mobile: [
+    '/backgrounds_mobile/m1.webp',
+    '/backgrounds_mobile/m2.webp',
+    '/backgrounds_mobile/m3.webp',
+    '/backgrounds_mobile/m4.webp',
+    '/backgrounds_mobile/m5.webp',
+    '/backgrounds_mobile/m6.webp'
+  ]
+};
+
+function normalizeDb(data) {
+  if (!data || typeof data !== 'object') return createDefaultData();
+  if (!data.profile) data.profile = createDefaultData().profile;
+  if (data.profile.commissionUrl === undefined) {
+    data.profile.commissionUrl = '';
+  }
+  if (!data.backgrounds || typeof data.backgrounds !== 'object') {
+    data.backgrounds = {
+      desktop: [...DEFAULT_BACKGROUNDS.desktop],
+      mobile: [...DEFAULT_BACKGROUNDS.mobile]
+    };
+  } else {
+    if (!Array.isArray(data.backgrounds.desktop)) {
+      data.backgrounds.desktop = [...DEFAULT_BACKGROUNDS.desktop];
+    }
+    if (!Array.isArray(data.backgrounds.mobile)) {
+      data.backgrounds.mobile = [...DEFAULT_BACKGROUNDS.mobile];
+    }
+  }
+  if (!Array.isArray(data.categories) || data.categories.length === 0) {
+    data.categories = ['Original', 'Fanart'];
+  }
+  if (!Array.isArray(data.artworks)) data.artworks = [];
+  if (!Array.isArray(data.socials)) data.socials = [];
+  return data;
+}
+
 function createDefaultData() {
   const initialPw = (process.env.ADMIN_PASSWORD || '').trim();
   const usingDefaultPassword = !initialPw;
@@ -48,9 +94,14 @@ function createDefaultData() {
       location: 'Việt Nam',
       email: 'contact@atelier-nocturne.art',
       avatar: '/uploads/sample-avatar.jpg',
+      commissionUrl: 'https://forms.gle/',
       contactNote: 'Phản hồi trong vòng 24 giờ qua Email hoặc tin nhắn trực tiếp trên Instagram / Facebook / Discord.'
     },
-    categories: ['Tranh minh họa', 'Nhiếp ảnh', 'Phác thảo', 'Chân dung'],
+    backgrounds: {
+      desktop: [...DEFAULT_BACKGROUNDS.desktop],
+      mobile: [...DEFAULT_BACKGROUNDS.mobile]
+    },
+    categories: ['Original', 'Fanart'],
     artworks: [
       {
         id: 'art-1',
@@ -212,12 +263,12 @@ async function readDb() {
       return initial;
     }
 
-    return data.data;
+    return normalizeDb(data.data);
   }
 
   ensureLocalDb();
   const raw = fs.readFileSync(DB_PATH, 'utf8');
-  return JSON.parse(raw);
+  return normalizeDb(JSON.parse(raw));
 }
 
 async function writeDb(state) {
@@ -274,7 +325,9 @@ async function deleteImageIfUnused(imageUrl, db) {
   if (!imageUrl) return;
   const stillUsed =
     (db.artworks || []).some((a) => a.image === imageUrl) ||
-    (db.profile && db.profile.avatar === imageUrl);
+    (db.profile && db.profile.avatar === imageUrl) ||
+    (db.backgrounds?.desktop || []).includes(imageUrl) ||
+    (db.backgrounds?.mobile || []).includes(imageUrl);
   if (stillUsed) return;
 
   if (IS_CLOUD) {

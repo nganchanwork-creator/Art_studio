@@ -1,194 +1,1079 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Art Studio Portfolio</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/css/style.css" />
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Zuzuame</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&family=Josefin+Sans:wght@100;200;300&display=swap" rel="stylesheet">
+<script src="/js/icons.js"></script>
+
+<style>
+
+/* --- LOADING SCREEN --- */
+#loading-screen {
+  position: fixed;
+  inset: 0;
+  background: #071a2e;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 1s ease-out, visibility 1s; /* Hiệu ứng mờ dần */
+}
+
+#loading-screen.fade-out {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.loader-content { text-align: center; }
+
+/* Vòng tròn loading xoay nhẹ nhàng */
+.loader-circle {
+  width: 40px;
+  height: 40px;
+  border: 2px solid rgba(58, 159, 216, 0.1);
+  border-top: 2px solid var(--ocean);
+  border-radius: 50%;
+  margin: 0 auto 20px;
+  animation: spin 1s linear infinite;
+}
+
+.loader-text {
+  font-family: 'Josefin Sans', sans-serif;
+  font-size: 10px;
+  letter-spacing: 5px;
+  color: var(--text-mid);
+  text-transform: uppercase;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* --- ANIMATION KHI VÀO TRANG --- */
+/* Tạo hiệu ứng nội dung hiện lên từ từ */
+.hero-content {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: all 1.5s cubic-bezier(0.2, 0.8, 0.2, 1) 0.5s; /* Delay 0.5s để chờ loading */
+}
+
+body.loaded .hero-content {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+:root { --ocean: #3a9fd8; --text: #ffffff; --text-mid: rgba(255,255,255,0.7); --text-light: rgba(255,255,255,0.4); }
+html { scroll-behavior: smooth; }
+body { font-family: 'Josefin Sans', sans-serif; background: #071a2e; color: var(--text); overflow-x: hidden; overscroll-behavior-y: none; cursor: url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%3E%3Cpolygon%20points%3D%228%2C1%2015%2C8%208%2C15%201%2C8%22%20fill%3D%22none%22%20stroke%3D%22rgba%28148%2C217%2C255%2C0.9%29%22%20stroke-width%3D%221.2%22/%3E%3Cpolygon%20points%3D%228%2C5.5%2010.5%2C8%208%2C10.5%205.5%2C8%22%20fill%3D%22rgba%28148%2C217%2C255%2C0.9%29%22/%3E%3C/svg%3E') 8 8, crosshair; }
+
+nav { position: fixed; top: 0; left: 0; right: 0; display: flex; align-items: center; padding: 35px 52px; z-index: 500; background: linear-gradient(to bottom, rgba(7,26,46,0.8), transparent); }
+.nav-links { display: flex; gap: 40px; list-style: none; }
+.nav-links a { font-size: 10px; letter-spacing: 4px; text-transform: uppercase; color: var(--text-light); text-decoration: none; cursor: url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%3E%3Cpolygon%20points%3D%228%2C1%2015%2C8%208%2C15%201%2C8%22%20fill%3D%22rgba%2858%2C159%2C216%2C0.15%29%22%20stroke%3D%22rgba%28148%2C217%2C255%2C1%29%22%20stroke-width%3D%221.2%22/%3E%3Cpolygon%20points%3D%228%2C5%2011%2C8%208%2C11%205%2C8%22%20fill%3D%22rgba%28148%2C217%2C255%2C1%29%22/%3E%3C/svg%3E') 8 8, pointer; font-weight: 200; transition: 0.3s; }
+.nav-links a:hover, .nav-links a.active { color: white; }
+
+.lang-toggle { font-size: 10px; letter-spacing: 2px; display: flex; gap: 10px; align-items: center; margin-left: auto; }
+.lang-toggle span { cursor: url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%3E%3Cpolygon%20points%3D%228%2C1%2015%2C8%208%2C15%201%2C8%22%20fill%3D%22rgba%2858%2C159%2C216%2C0.15%29%22%20stroke%3D%22rgba%28148%2C217%2C255%2C1%29%22%20stroke-width%3D%221.2%22/%3E%3Cpolygon%20points%3D%228%2C5%2011%2C8%208%2C11%205%2C8%22%20fill%3D%22rgba%28148%2C217%2C255%2C1%29%22/%3E%3C/svg%3E') 8 8, pointer; color: var(--text-light); transition: 0.3s; }
+.lang-toggle span.active { color: white; }
+.lang-sep { color: rgba(255,255,255,0.15); }
+
+/* --- CSS BACKGROUND ANIMATION --- */
+#page-home {
+  min-height: 100vh;
+  min-height: 100dvh;
+  position: relative;
+  z-index: 2;
+  display: flex; 
+  align-items: flex-end; 
+  justify-content: flex-start;
+  overflow: hidden;
+}
+
+.hero-bg {
+  position: absolute; 
+  inset: 0;
+  background-size: cover;
+  /* Quan trọng: center center giúp ảnh co giãn đều từ tâm, ít bị mất chi tiết nhất */
+  background-position: center center; 
+  z-index: 0;
+  transition: opacity 2s ease-in-out;
+}
+.hero-bg.hidden { opacity: 0; }
+.hero-bg.visible { opacity: 1; }
+
+.hero-overlay {
+  position: absolute; inset: 0;
+  background: linear-gradient(to bottom, rgba(7,26,46,0.2), rgba(7,26,46,0.92));
+  z-index: 1;
+}
+
+.hero-content { position: relative; z-index: 3; padding: 0 52px 64px; }
+.hero-content h1 { font-family: 'Cormorant Garamond', serif; font-size: 85px; font-weight: 300; letter-spacing: 14px; line-height: 1; margin-bottom: 15px; }
+.hero-content .role { font-size: 10px; letter-spacing: 4px; text-transform: uppercase; color: var(--text-mid); font-weight: 200; margin-bottom: 28px; }
+.hero-divider { width: 40px; height: 1px; background: rgba(255,255,255,0.3); margin-bottom: 24px; }
+
+/* CONTACT & OTHERS */
+#page-contact {
+  min-height: 100dvh; /* dvh: dynamic viewport height, tính cả browser bar mobile */
+  background: rgba(7,26,46,0.82);
+  display: flex; align-items: center; justify-content: center;
+  padding: 120px 24px 60px;
+  position: relative; z-index: 3;
+  box-sizing: border-box;
+}
+
+/* Fade top */
+#contact-fade {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  height: 110px;
+  pointer-events: none;
+  z-index: 30;
+  opacity: 0;
+  background: linear-gradient(to bottom, #071a2e 30%, rgba(7,26,46,0) 100%);
+  transition: opacity 0.3s;
+}
+
+.contact-inner {
+  position: relative; z-index: 2;
+  width: 100%; max-width: 550px;
+  text-align: center;
+  /* Co toàn bộ nội dung vừa màn hình bằng clamp */
+  display: flex; flex-direction: column; align-items: center;
+}
+
+/* Tiêu đề co theo màn hình */
+.contact-inner h2 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(32px, 8vw, 52px);
+  font-weight: 300;
+  letter-spacing: clamp(4px, 2vw, 12px);
+  margin-bottom: clamp(6px, 1.5vh, 12px);
+}
+
+.contact-inner .sub {
+  font-size: clamp(8px, 1.8vw, 10px);
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  color: var(--text-light);
+  margin-bottom: clamp(20px, 4vh, 60px);
+}
+
+.contact-list {
+  list-style: none;
+  width: 100%;
+  margin-bottom: clamp(16px, 3vh, 60px);
+}
+
+.contact-item {
+  display: flex; align-items: center;
+  padding: clamp(12px, 2.2vh, 24px) 15px;
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+  text-decoration: none !important;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  transition: all 0.4s ease;
+  cursor: url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%3E%3Cpolygon%20points%3D%228%2C1%2015%2C8%208%2C15%201%2C8%22%20fill%3D%22rgba%2858%2C159%2C216%2C0.15%29%22%20stroke%3D%22rgba%28148%2C217%2C255%2C1%29%22%20stroke-width%3D%221.2%22/%3E%3Cpolygon%20points%3D%228%2C5%2011%2C8%208%2C11%205%2C8%22%20fill%3D%22rgba%28148%2C217%2C255%2C1%29%22/%3E%3C/svg%3E') 8 8, pointer;
+}
+.contact-item:hover { background: rgba(255,255,255,0.03); padding-left: 25px; }
+a.contact-item, a.contact-item:link, a.contact-item:visited,
+a.contact-item:hover, a.contact-item:active {
+    text-decoration: none !important;
+    -webkit-text-decoration: none !important;
+    color: inherit;
+}
+a.contact-item .c-val, a.contact-item span {
+    text-decoration: none !important;
+    -webkit-text-decoration: none !important;
+}
+
+.c-title-group { display: flex; align-items: center; gap: clamp(10px, 2vw, 18px); flex: 1; text-align: left; }
+.contact-icon { width: clamp(16px, 3vw, 20px); height: clamp(16px, 3vw, 20px); object-fit: contain; display: inline-flex; align-items: center; justify-content: center; color: rgba(255,255,255,0.75); flex-shrink: 0; }
+.contact-icon svg { width: 100%; height: 100%; }
+.c-label {
+  font-size: clamp(7px, 1.6vw, 9px);
+  letter-spacing: clamp(2px, 0.8vw, 3.5px);
+  text-transform: uppercase;
+  color: var(--text-light); font-weight: 200;
+}
+.c-val {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(13px, 3.5vw, 19px);
+  font-weight: 300; color: var(--text-mid);
+  letter-spacing: 1px; text-align: right;
+  text-decoration: none !important;
+}
+.contact-item:hover .c-val { color: white; }
+
+.commission-link {
+  display: inline-block;
+  border: 1px solid rgba(58,159,216,0.5);
+  padding: clamp(12px, 2vh, 18px) clamp(24px, 6vw, 60px);
+  font-size: clamp(8px, 2vw, 10px);
+  letter-spacing: clamp(3px, 1vw, 5px);
+  text-transform: uppercase;
+  color: var(--text); text-decoration: none;
+  transition: 0.3s; margin-top: clamp(12px, 2vh, 20px);
+  white-space: nowrap;
+}
+.commission-link:hover { background: rgba(58,159,216,0.1); border-color: var(--ocean); }
+footer { text-align: center; padding: 30px; font-size: 9px; letter-spacing: 3px; color: var(--text-light); border-top: 1px solid rgba(255,255,255,0.05); position: relative; z-index: 3; background: rgba(7,26,46,0.82); }
+.footer-privacy { display: inline-block; margin-left: 18px; color: var(--text-light); cursor: pointer; letter-spacing: 2px; font-size: 9px; opacity: 0.6; border-bottom: 1px solid transparent; transition: opacity 0.2s, border-color 0.2s; }
+.footer-privacy:hover { opacity: 1; border-bottom-color: rgba(176,217,247,0.4); }
+
+/* ── Privacy Policy Modal ── */
+#privacy-modal {
+  position: fixed; inset: 0; z-index: 99999;
+  display: none; align-items: center; justify-content: center;
+  background: rgba(4,15,26,0.88);
+  opacity: 0; transition: opacity 0.3s;
+}
+#privacy-modal.open { display: flex; }
+#privacy-modal.visible { opacity: 1; }
+.privacy-box {
+  background: rgba(7,22,44,0.97);
+  border: 1px solid rgba(176,217,247,0.12);
+  max-width: 560px; width: 90vw;
+  max-height: 80vh;
+  border-radius: 2px;
+  display: flex; flex-direction: column;
+  animation: ppSlide 0.3s cubic-bezier(0.2,0.8,0.2,1);
+}
+@keyframes ppSlide { from { transform: translateY(16px); opacity: 0; } to { transform: none; opacity: 1; } }
+.privacy-head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 22px 28px 18px;
+  border-bottom: 1px solid rgba(176,217,247,0.08);
+  flex-shrink: 0;
+}
+.privacy-head h2 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 18px; font-weight: 300; letter-spacing: 6px;
+  color: #fff;
+}
+.privacy-close {
+  background: none; border: 1px solid rgba(255,255,255,0.15);
+  color: rgba(255,255,255,0.5); width: 30px; height: 30px;
+  cursor: pointer; font-size: 12px; transition: 0.2s;
+  display: flex; align-items: center; justify-content: center;
+}
+.privacy-close:hover { color: #fff; border-color: rgba(255,255,255,0.4); }
+.privacy-body {
+  padding: 24px 28px 28px;
+  overflow-y: auto; scrollbar-width: thin;
+  scrollbar-color: rgba(58,159,216,0.3) transparent;
+  font-family: 'Josefin Sans', sans-serif;
+  font-size: 10px; line-height: 1.9; letter-spacing: 1.5px;
+  color: rgba(255,255,255,0.55);
+}
+.privacy-body h3 {
+  font-family: 'Josefin Sans', sans-serif;
+  font-size: 8px; letter-spacing: 3px; text-transform: uppercase;
+  color: rgba(176,217,247,0.7); margin: 20px 0 8px; font-weight: 300;
+}
+.privacy-body h3:first-child { margin-top: 0; }
+.privacy-body p { margin-bottom: 10px; }
+.privacy-updated {
+  margin-top: 20px; padding-top: 16px;
+  border-top: 1px solid rgba(176,217,247,0.07);
+  font-size: 8px; letter-spacing: 2px;
+  color: rgba(255,255,255,0.25);
+}
+
+/* Media Query cho Mobile */
+
+@media (max-width: 600px) {
+  /* 1. Căn chỉnh thanh Nav: Ép chặt 2 đầu với padding 20px */
+  nav {
+    padding: 30px 20px; /* 20px là khoảng cách lề chuẩn để các chữ bên dưới thẳng hàng theo */
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  /* Menu bên trái */
+  .nav-links {
+    gap: 4px;
+    margin-right: auto;
+  }
+
+  .nav-links a {
+    font-size: 10px; /* Tăng lên 10px cho rõ nét */
+    padding: 12px 4px;
+    display: inline-block;
+    letter-spacing: 1px;
+  }
+
+  /* Ngôn ngữ bên phải */
+  .lang-toggle {
+    gap: 2px;
+    margin-left: auto;
+  }
+
+  .lang-toggle span {
+    font-size: 10px; /* Đồng bộ 10px */
+    padding: 12px 4px;
+    display: inline-block;
+  }
+
+  /* 2. Căn chỉnh Nội dung (Zuzuame & Illustrator) */
+  .hero-content {
+    padding: 0 20px 60px; /* Quan trọng: padding-left là 20px để thẳng hàng với 3 tab bên trên */
+  }
+
+  .hero-content h1 {
+    font-size: 42px; /* To hơn một chút để nổi bật */
+    letter-spacing: 6px;
+    margin-bottom: 10px;
+  }
+
+  .hero-content .role {
+    font-size: 11px; /* To hơn cho dễ đọc */
+    letter-spacing: 3px;
+  }
+
+  /* 3. Tối ưu ảnh nền và Contact */
+  .hero-bg {
+    background-size: cover;
+    background-position: center 20%;
+  }
+
+  .c-val {
+    font-size: 16px; /* Tăng cỡ chữ thông tin liên hệ */
+  }
+}
+
+
+/* Copy email toast */
+.copy-toast {
+    position: fixed;
+    bottom: 40px;
+    left: 50%;
+    transform: translateX(-50%) translateY(12px);
+    background: rgba(7, 26, 46, 0.92);
+    border: 1px solid rgba(58, 159, 216, 0.4);
+    color: rgba(148, 217, 255, 0.95);
+    font-family: 'Josefin Sans', sans-serif;
+    font-size: 9px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    padding: 12px 28px;
+    backdrop-filter: blur(12px);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease, transform 0.3s ease;
+    z-index: 9000;
+    white-space: nowrap;
+}
+.copy-toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+}
+
+
+/* Email inline popup */
+.email-popup {
+    position: fixed;
+    transform: scale(0.95);
+    display: flex; flex-direction: column; gap: 6px;
+    background: rgba(7,26,46,0.97);
+    border: 1px solid rgba(58,159,216,0.25);
+    padding: 10px;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.2s, transform 0.2s;
+    z-index: 9000;
+    backdrop-filter: blur(10px);
+    min-width: 148px;
+}
+.email-popup.show { opacity: 1; pointer-events: all; transform: scale(1); }
+.email-popup-btn {
+    font-family: 'Josefin Sans', sans-serif;
+    font-size: 8px; letter-spacing: 2.5px; text-transform: uppercase;
+    padding: 9px 16px; border: 1px solid rgba(255,255,255,0.12);
+    background: none; color: rgba(255,255,255,0.65);
+    cursor: pointer; transition: all 0.2s; white-space: nowrap; text-align: left;
+}
+.email-popup-btn:hover { border-color: rgba(58,159,216,0.5); color: white; background: rgba(58,159,216,0.08); }
+.email-popup-btn.primary { border-color: rgba(58,159,216,0.3); color: rgba(148,217,255,0.85); }
+.email-popup-btn.primary:hover { background: rgba(58,159,216,0.15); }
+.contact-item { position: relative; text-decoration: none; -webkit-tap-highlight-color: transparent; }
+</style>
 </head>
 <body>
-  <div class="ambient-glow ambient-glow-1" aria-hidden="true"></div>
-  <div class="ambient-glow ambient-glow-2" aria-hidden="true"></div>
 
-  <!-- Navigation -->
-  <header class="navbar" id="navbar">
-    <div class="container nav-inner">
-      <a href="#top" class="brand" id="nav-brand">
-        <span class="brand-dot"></span>
-        <span id="nav-brand-name">Atelier</span>
-      </a>
-      <nav class="nav-links" aria-label="Điều hướng chính">
-        <a href="#gallery">Bộ sưu tập</a>
-        <a href="#socials">Mạng xã hội</a>
-        <a href="#commissions">Commission</a>
-        <a href="#contact">Liên hệ</a>
-      </nav>
-      <div class="nav-actions">
-        <span class="status-pill" id="nav-commission-pill">
-          <span class="pulse-dot"></span>
-          <span id="nav-commission-text">Đang mở</span>
-        </span>
-        <a href="/admin.html" class="btn-admin-link" title="Quản trị nội dung">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-          <span>Quản trị</span>
-        </a>
-      </div>
+  </div>
+</div>
+<div class="copy-toast" id="copy-toast">EMAIL COPIED</div>
+<canvas id="bg-canvas" style="position:fixed;inset:0;z-index:1;pointer-events:none;opacity:0;transition:opacity 1.2s ease;will-change:transform;"></canvas>
+<div id="contact-fade"></div>
+
+<div id="loading-screen">
+  <div class="loader-content">
+    <div class="loader-circle"></div>
+    <p class="loader-text" id="loader-name">STUDIO</p>
+  </div>
+</div>
+
+<nav>
+  <ul class="nav-links">
+    <li><a class="active" onclick="window.scrollTo(0,0)" id="nav-home">Home</a></li>
+    <li><a href="gallery.html" id="nav-gallery">Gallery</a></li>
+    <li><a onclick="scrollToContact()" id="nav-contact">Contact</a></li>
+  </ul>
+  <div class="lang-toggle">
+    <span class="active lang-btn" onclick="setLang('en',this)">EN</span>
+    <span class="lang-sep">|</span>
+    <span class="lang-btn" onclick="setLang('vi',this)">VI</span>
+    <span class="lang-sep">|</span>
+    <span class="lang-btn" onclick="setLang('jp',this)">JP</span>
+  </div>
+</nav>
+
+<div id="page-home">
+  <div id="bg-1" class="hero-bg visible"></div>
+  <div id="bg-2" class="hero-bg hidden"></div>
+  <div class="hero-overlay"></div>
+  <div class="hero-content">
+    <h1 id="hero-name">Studio</h1>
+    <p class="role" id="hero-role">Illustrator</p>
+    <div class="hero-divider"></div>
+  </div>
+</div>
+
+<div id="page-contact">
+  <div class="contact-inner" id="contact-container">
+    <h2 id="con-title">Contact</h2>
+    <p class="sub" id="con-sub">Commissions & Collaborations</p>
+    <div class="contact-list" id="contact-list"></div>
+    <a class="commission-link" href="#" id="con-btn" target="_blank">Commission Request</a>
+  </div>
+</div>
+
+<footer><span id="footer-copy">© 2026 Studio</span> <span class="footer-privacy" id="footer-privacy-link" onclick="openPrivacy()">Privacy Policy</span> <a href="/admin.html" class="footer-privacy" style="text-decoration:none;">Admin</a></footer>
+
+<!-- ── Privacy Policy Modal ── -->
+<div id="privacy-modal" onclick="closePrivacy()">
+  <div class="privacy-box" onclick="event.stopPropagation()">
+    <div class="privacy-head">
+      <h2 id="privacy-modal-title">Privacy Policy</h2>
+      <button class="privacy-close" onclick="closePrivacy()">&#10005;</button>
     </div>
-  </header>
-
-  <!-- Hero / Artist Profile -->
-  <main id="top">
-    <section class="hero">
-      <div class="container hero-grid">
-        <div class="hero-avatar-wrap">
-          <div class="avatar-ring">
-            <img id="profile-avatar" src="" alt="Artist Avatar" />
-          </div>
-          <div class="hero-meta-badges">
-            <span class="meta-chip" id="profile-location">Việt Nam</span>
-            <span class="meta-chip" id="profile-handle">@handle</span>
-          </div>
-        </div>
-
-        <div class="hero-content">
-          <p class="eyebrow" id="profile-role">Họa sĩ Minh họa & Nhiếp ảnh gia</p>
-          <h1 class="hero-title" id="profile-name">Atelier Nocturne</h1>
-          <p class="hero-bio" id="profile-bio"></p>
-
-          <div class="hero-cta">
-            <a href="#gallery" class="btn btn-primary">Khám phá tác phẩm</a>
-            <a href="#commissions" class="btn btn-secondary">Bảng giá Commission</a>
-          </div>
-
-          <div class="hero-quick-socials" id="hero-quick-socials" aria-label="Liên kết nhanh mạng xã hội"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Artworks & Photos Gallery -->
-    <section class="section" id="gallery">
-      <div class="container">
-        <div class="section-header">
-          <div>
-            <p class="section-eyebrow">EXHIBITION</p>
-            <h2 class="section-title">Bộ Sưu Tập Tranh & Ảnh</h2>
-          </div>
-          <div class="gallery-controls">
-            <div class="search-box">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
-              <input type="search" id="gallery-search" placeholder="Tìm theo tên, tag..." autocomplete="off" />
-            </div>
-          </div>
-        </div>
-
-        <div class="filter-bar" id="category-filters" role="tablist" aria-label="Lọc theo danh mục"></div>
-
-        <div class="gallery-grid" id="gallery-grid"></div>
-        <div class="empty-state hidden" id="gallery-empty">
-          <p>Không tìm thấy tác phẩm nào phù hợp.</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- Social Links Hub -->
-    <section class="section section-alt" id="socials">
-      <div class="container">
-        <div class="section-header centered">
-          <p class="section-eyebrow">CONNECT</p>
-          <h2 class="section-title">Các Kênh Mạng Xã Hội</h2>
-          <p class="section-subtitle">Theo dõi quá trình sáng tác, tranh mới nhất và kết nối trực tiếp với mình trên các nền tảng.</p>
-        </div>
-
-        <div class="socials-grid" id="socials-grid"></div>
-      </div>
-    </section>
-
-    <!-- Commissions & Pricing -->
-    <section class="section" id="commissions">
-      <div class="container">
-        <div class="section-header centered">
-          <p class="section-eyebrow">COMMISSIONS</p>
-          <h2 class="section-title">Nhận Vẽ & Bảng Giá</h2>
-          <p class="section-subtitle" id="commission-intro"></p>
-          <div class="commission-status-banner" id="commission-status-banner">
-            <span class="pulse-dot"></span>
-            <strong id="commission-status-label">Đang mở Commission</strong>
-            <span class="divider-dot">•</span>
-            <span id="commission-slots-text"></span>
-          </div>
-        </div>
-
-        <div class="pricing-grid" id="pricing-grid"></div>
-
-        <div class="terms-card">
-          <h3>Quy Trình & Điều Khoản</h3>
-          <ul class="terms-list" id="terms-list"></ul>
-        </div>
-      </div>
-    </section>
-
-    <!-- Contact Section -->
-    <section class="section section-alt" id="contact">
-      <div class="container">
-        <div class="contact-panel">
-          <div class="contact-info">
-            <p class="section-eyebrow">INQUIRIES</p>
-            <h2 class="section-title">Liên Hệ & Đặt Tranh</h2>
-            <p class="contact-note" id="contact-note"></p>
-          </div>
-          <div class="contact-actions">
-            <div class="email-box">
-              <span class="email-label">Email trực tiếp</span>
-              <a href="#" id="contact-email-link" class="email-value">contact@atelier.art</a>
-            </div>
-            <div class="contact-btn-row">
-              <button type="button" class="btn btn-primary" id="copy-email-btn">Sao chép Email</button>
-              <a href="#" id="send-email-btn" class="btn btn-secondary">Gửi thư ngay</a>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <footer class="footer">
-    <div class="container footer-inner">
-      <p>© <span id="footer-year"></span> <span id="footer-name">Atelier Nocturne</span>. All rights reserved.</p>
-      <a href="/admin.html" class="footer-admin">Trang quản trị →</a>
-    </div>
-  </footer>
-
-  <!-- Fullscreen Lightbox Modal -->
-  <div class="lightbox hidden" id="lightbox" role="dialog" aria-modal="true" aria-label="Xem tác phẩm phóng to">
-    <button type="button" class="lightbox-close" id="lightbox-close" aria-label="Đóng">✕</button>
-    <button type="button" class="lightbox-nav lightbox-prev" id="lightbox-prev" aria-label="Tác phẩm trước">‹</button>
-    <button type="button" class="lightbox-nav lightbox-next" id="lightbox-next" aria-label="Tác phẩm tiếp theo">›</button>
-
-    <div class="lightbox-content">
-      <div class="lightbox-image-stage" id="lightbox-stage">
-        <img id="lightbox-img" src="" alt="" />
-      </div>
-      <aside class="lightbox-details">
-        <div class="lightbox-meta-top">
-          <span class="badge-gold" id="lightbox-category"></span>
-          <span class="lightbox-year" id="lightbox-year"></span>
-        </div>
-        <h3 id="lightbox-title"></h3>
-        <p class="lightbox-medium" id="lightbox-medium"></p>
-        <p class="lightbox-desc" id="lightbox-desc"></p>
-        <div class="lightbox-tags" id="lightbox-tags"></div>
-        <div class="lightbox-hint">Nhấn vào ảnh để phóng to / thu nhỏ • Dùng phím ← → để chuyển tranh</div>
-      </aside>
+    <div class="privacy-body" id="privacy-body">
+      <!-- Nội dung load từ privacy.vi.html -->
+      <p style="opacity:0.4;text-align:center">Loading…</p>
     </div>
   </div>
+</div>
 
-  <!-- Toast -->
-  <div class="toast hidden" id="toast"></div>
+<script>
+// --- LOGIC ĐA NGÔN NGỮ ---
+const T = {
+  en: { navHome: 'Home', navGallery: 'Gallery', navContact: 'Contact', role: 'Illustrator', conTitle: 'Contact', conSub: 'Commissions & Collaborations', conBtn: 'Commission Request', copyMsg: 'EMAIL COPIED',
+        emailSend: 'Send Email', emailCopy: 'Copy Address',
+        privacyLink: 'Privacy Policy', privacyTitle: 'Privacy Policy',
+        privacyFile: 'privacy.en.html' },
+  vi: { navHome: 'Trang chủ', navGallery: 'Phòng tranh', navContact: 'Liên hệ', role: 'Họa sĩ minh họa', conTitle: 'Liên hệ', conSub: 'Commission & Hợp tác', conBtn: 'Yêu cầu commission', copyMsg: 'ĐÃ SAO CHÉP EMAIL',
+        emailSend: 'Gửi email', emailCopy: 'Sao chép địa chỉ',
+        privacyLink: 'Chính sách bảo mật', privacyTitle: 'Chính sách bảo mật',
+        privacyFile: 'privacy.vi.html' },
+  jp: { navHome: 'ホーム', navGallery: 'ギャラリー', navContact: 'コンタクト', role: 'イラストレーター', conTitle: 'コンタクト', conSub: 'ご依頼・コラボレーション', conBtn: '依頼リクエスト', copyMsg: 'メールをコピーしました',
+        emailSend: 'メールを送る', emailCopy: 'アドレスをコピー',
+        privacyLink: 'プライバシーポリシー', privacyTitle: 'プライバシーポリシー',
+        privacyFile: 'privacy.jp.html' }
+};
 
-  <script src="/js/icons.js"></script>
-  <script src="/js/app.js"></script>
+let _currentLang = 'en';
+
+function setLang(lang, el) {
+  const c = T[lang];
+  _currentLang = lang;
+  document.getElementById('nav-home').textContent = c.navHome;
+  document.getElementById('nav-gallery').textContent = c.navGallery;
+  document.getElementById('nav-contact').textContent = c.navContact;
+  document.getElementById('hero-role').innerHTML = c.role;
+  document.getElementById('con-title').textContent = c.conTitle;
+  document.getElementById('con-sub').textContent = c.conSub;
+  document.getElementById('con-btn').textContent = c.conBtn;
+  if (c.copyMsg) document.getElementById('copy-toast').textContent = c.copyMsg;
+
+  // Email popup buttons (may render after API loads)
+  const ebs = document.getElementById('email-btn-send');
+  const ebc = document.getElementById('email-btn-copy');
+  if (ebs) ebs.textContent = c.emailSend;
+  if (ebc) ebc.textContent = c.emailCopy;
+
+  // Footer privacy link
+  const fp = document.getElementById('footer-privacy-link');
+  if (fp) fp.textContent = c.privacyLink;
+
+  // Modal title
+  const pt = document.getElementById('privacy-modal-title');
+  if (pt) pt.textContent = c.privacyTitle;
+
+  // Nếu modal đang mở → reload đúng ngôn ngữ
+  const modal = document.getElementById('privacy-modal');
+  if (modal && modal.classList.contains('visible')) {
+    _privacyLoaded = false;
+    loadPrivacyContent();
+  }
+
+  document.querySelectorAll('.lang-toggle span.lang-btn').forEach(s => s.classList.remove('active'));
+  el.classList.add('active');
+  localStorage.setItem('zuzu-lang', lang);
+}
+
+// --- KHÔI PHỤC NGÔN NGỮ ĐÃ CHỌN ---
+(function() {
+  const saved = localStorage.getItem('zuzu-lang');
+  if (saved && saved !== 'en') {
+    const el = document.querySelector('.lang-btn[onclick*="' + saved + '"]');
+    if (el) setLang(saved, el);
+  }
+})();
+
+// --- PRIVACY POLICY MODAL ---
+let _privacyLoaded = false;
+
+function loadPrivacyContent() {
+  const body = document.getElementById('privacy-body');
+  const file = T[_currentLang].privacyFile;
+  body.innerHTML = '<p style="opacity:0.4;text-align:center">Loading…</p>';
+  fetch(file + '?v=' + Date.now())
+    .then(r => r.text())
+    .then(html => { body.innerHTML = html; _privacyLoaded = true; })
+    .catch(() => { body.innerHTML = '<p style="opacity:.4;text-align:center">Could not load privacy policy.</p>'; });
+}
+
+function openPrivacy() {
+  const m = document.getElementById('privacy-modal');
+  m.style.display = 'flex';
+  requestAnimationFrame(() => m.classList.add('visible'));
+  document.body.style.overflow = 'hidden';
+  loadPrivacyContent();
+}
+function closePrivacy() {
+  const m = document.getElementById('privacy-modal');
+  m.classList.remove('visible');
+  setTimeout(() => { m.style.display = 'none'; }, 300);
+  document.body.style.overflow = ''; // mở lại scroll nền
+}
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closePrivacy();
+});
+
+// Khi chuột ở ngoài box nhưng trong modal overlay → scroll vào privacy-body
+document.getElementById('privacy-modal').addEventListener('wheel', function(e) {
+  const box = this.querySelector('.privacy-body');
+  if (!box) return;
+  e.preventDefault();
+  box.scrollTop += e.deltaY;
+}, { passive: false });
+
+
+let bgList = [];
+let currentIndex = 0;
+const bgDivs = [document.getElementById('bg-1'), document.getElementById('bg-2')];
+let activeDivIndex = 0;
+const SWITCH_TIME = 7000; // Tự động đổi sau mỗi 7 giây
+let _contactEmail = '';
+
+const isMobile = window.innerWidth <= 600;
+
+function escHtml(s = '') {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function renderSocialIconHtml(platform) {
+  const map = { x: 'icons/x.svg', facebook: 'icons/fb.svg', pixiv: 'icons/pixiv.svg', youtube: 'icons/youtube.svg' };
+  const key = (platform || 'website').toLowerCase();
+  if (map[key]) return `<img src="${map[key]}" class="contact-icon" alt="${escHtml(key)}">`;
+  if (window.getSocialIcon) return `<span class="contact-icon">${window.getSocialIcon(key)}</span>`;
+  return `<img src="icons/email.svg" class="contact-icon" alt="">`;
+}
+
+function renderSiteContent(site) {
+  const p = site.profile || {};
+  const name = p.name || 'Art Studio';
+  document.title = name;
+  document.getElementById('loader-name').textContent = name.toUpperCase();
+  document.getElementById('hero-name').textContent = name;
+  document.getElementById('footer-copy').textContent = `© ${new Date().getFullYear()} ${name}`;
+
+  if (p.role) {
+    T.en.role = p.role;
+    T.vi.role = p.role;
+    document.getElementById('hero-role').textContent = p.role;
+  }
+
+  _contactEmail = p.email || '';
+  const listEl = document.getElementById('contact-list');
+  const socials = (site.socials || []).filter(s => s.enabled !== false && s.url);
+
+  let html = socials.map(s => `
+    <a href="${escHtml(s.url)}" target="_blank" rel="noopener noreferrer" class="contact-item">
+      <div class="c-title-group">${renderSocialIconHtml(s.platform)}<span class="c-label">${escHtml(s.label)}</span></div>
+      <span class="c-val">${escHtml(s.handle || s.label)}</span>
+    </a>
+  `).join('');
+
+  if (_contactEmail) {
+    const c = T[_currentLang] || T.en;
+    html += `
+      <div class="contact-item" onclick="toggleEmailPopup(event)">
+        <div class="c-title-group"><img src="icons/email.svg" class="contact-icon" alt="Email"><span class="c-label">Email</span></div>
+        <span class="c-val">${escHtml(_contactEmail)}</span>
+        <div class="email-popup" id="email-popup">
+          <button class="email-popup-btn primary" id="email-btn-send" onclick="popupSend(event)">${escHtml(c.emailSend)}</button>
+          <button class="email-popup-btn" id="email-btn-copy" onclick="popupCopy(event)">${escHtml(c.emailCopy)}</button>
+        </div>
+      </div>
+    `;
+  }
+  listEl.innerHTML = html;
+
+  const conBtn = document.getElementById('con-btn');
+  if (p.commissionUrl) {
+    conBtn.href = p.commissionUrl;
+    conBtn.style.display = 'inline-block';
+  } else {
+    conBtn.style.display = 'none';
+  }
+}
+
+function finishLoading() {
+  const loader = document.getElementById('loading-screen');
+  loader.classList.add('fade-out');
+  document.body.classList.add('loaded');
+  if (sessionStorage.getItem('scrollTo') === 'contact') {
+    sessionStorage.removeItem('scrollTo');
+    setTimeout(function() {
+      var el2 = document.getElementById('page-contact');
+      var top2 = el2.getBoundingClientRect().top + window.scrollY + (window.innerHeight * 0.15);
+      window.scrollTo({ top: top2, behavior: 'smooth' });
+    }, 400);
+  }
+}
+
+// --- LOGIC BACKGROUND & API TỐI ƯU HÓA ---
+async function initBackgrounds() {
+  try {
+    const response = await fetch('/api/site');
+    const site = await response.json();
+    renderSiteContent(site);
+
+    const desktopBgs = site.backgrounds?.desktop || [];
+    const mobileBgs = site.backgrounds?.mobile || [];
+    bgList = isMobile ? (mobileBgs.length ? mobileBgs : desktopBgs) : (desktopBgs.length ? desktopBgs : mobileBgs);
+
+    if (bgList.length > 0) {
+      currentIndex = Math.floor(Math.random() * bgList.length);
+      const firstImgPath = bgList[currentIndex];
+      const firstImg = new Image();
+      firstImg.src = firstImgPath;
+      firstImg.onload = () => {
+        bgDivs[0].style.backgroundImage = `url('${firstImgPath}')`;
+        finishLoading();
+        startIncrementalPreload();
+      };
+      firstImg.onerror = finishLoading;
+      if (bgList.length > 1) setInterval(switchBackground, SWITCH_TIME);
+    } else {
+      finishLoading();
+    }
+  } catch (e) {
+    finishLoading();
+    console.error("Lỗi load site:", e);
+  }
+}
+
+async function startIncrementalPreload() {
+  let remainingBgs = bgList.filter((_, index) => index !== currentIndex);
+  const priorityBatch = remainingBgs.splice(0, 2);
+  await Promise.all(priorityBatch.map(url => preloadImage(url)));
+  setTimeout(() => {
+    remainingBgs.forEach(url => preloadImage(url));
+  }, 2000);
+}
+
+function preloadImage(url) {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.src = url;
+    img.onload = resolve;
+    img.onerror = resolve;
+  });
+}
+
+function switchBackground() {
+  if (bgList.length < 2) return;
+  currentIndex = (currentIndex + 1) % bgList.length;
+  const nextDivIndex = 1 - activeDivIndex;
+  const nextDiv = bgDivs[nextDivIndex];
+  const currentDiv = bgDivs[activeDivIndex];
+
+  nextDiv.style.backgroundImage = `url('${bgList[currentIndex]}')`;
+  nextDiv.classList.remove('hidden');
+  nextDiv.classList.add('visible');
+  currentDiv.classList.remove('visible');
+  currentDiv.classList.add('hidden');
+  activeDivIndex = nextDivIndex;
+}
+
+/* Fade top theo scroll */
+var contactFadeEl = document.getElementById('contact-fade');
+var _fadeTicking = false;
+function updateContactFade() {
+    if (!contactFadeEl) return;
+    var ratio = Math.min(1, window.scrollY / 120);
+    contactFadeEl.style.opacity = ratio;
+    _fadeTicking = false;
+}
+window.addEventListener('scroll', function() {
+    if (!_fadeTicking) {
+        requestAnimationFrame(updateContactFade);
+        _fadeTicking = true;
+    }
+}, { passive: true });
+updateContactFade();
+
+function toggleEmailPopup(e) {
+    e.preventDefault();
+    e.stopPropagation();
+    var p = document.getElementById('email-popup');
+    var showing = p.classList.contains('show');
+    p.classList.remove('show');
+    if (showing) return;
+
+    var x = e.clientX || (e.touches && e.touches[0].clientX) || window.innerWidth / 2;
+    var y = e.clientY || (e.touches && e.touches[0].clientY) || window.innerHeight / 2;
+    var pw = 160, ph = 90;
+    var left = Math.min(x + 8, window.innerWidth  - pw - 12);
+    var top  = Math.min(y + 8, window.innerHeight - ph - 12);
+    p.style.left = left + 'px';
+    p.style.top  = top  + 'px';
+    p.classList.add('show');
+}
+
+// Close popup when clicking outside — no setTimeout, no lag
+document.addEventListener('click', function(e) {
+    var p = document.getElementById('email-popup');
+    if (p && p.classList.contains('show') && !p.contains(e.target)) {
+        p.classList.remove('show');
+    }
+});
+document.addEventListener('touchstart', function(e) {
+    var p = document.getElementById('email-popup');
+    if (p && p.classList.contains('show') && !p.contains(e.target)) {
+        p.classList.remove('show');
+    }
+}, {passive: true});
+function popupSend(e) {
+    e.stopPropagation();
+    e.preventDefault();
+    document.getElementById('email-popup').classList.remove('show');
+    if (_contactEmail) setTimeout(function(){ window.location.href = 'mailto:' + _contactEmail; }, 80);
+}
+function popupCopy(e) {
+    e.stopPropagation();
+    e.preventDefault();
+    document.getElementById('email-popup').classList.remove('show');
+    var email = _contactEmail;
+    if (!email) return;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(email).then(showCopyToast);
+    } else {
+        var ta = document.createElement('textarea');
+        ta.value = email; ta.style.cssText = 'position:fixed;opacity:0';
+        document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); } catch(err) {}
+        document.body.removeChild(ta);
+        showCopyToast();
+    }
+}
+function copyEmail(e) {
+    e.preventDefault();
+    var email = _contactEmail;
+    if (!email) return;
+
+    function done() {
+        showCopyToast();
+        /* Mở mailto sau 400ms để toast kịp hiện */
+        setTimeout(function() {
+            window.location.href = 'mailto:' + email;
+        }, 400);
+    }
+
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(email).then(done).catch(function() {
+            fallbackCopy(email, done);
+        });
+    } else {
+        fallbackCopy(email, done);
+    }
+}
+
+function fallbackCopy(text, callback) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.cssText = 'position:fixed;top:-9999px;left:-9999px;opacity:0;font-size:16px;';
+    document.body.appendChild(ta);
+    ta.focus(); ta.select();
+    try { document.execCommand('copy'); } catch(err) {}
+    document.body.removeChild(ta);
+    if (callback) callback();
+}
+
+function showCopyToast() {
+    var toast = document.getElementById('copy-toast');
+    if (!toast) return;
+    toast.classList.remove('show');
+    /* Force reflow để restart transition */
+    void toast.offsetWidth;
+    toast.classList.add('show');
+    setTimeout(function() { toast.classList.remove('show'); }, 2200);
+}
+
+function scrollToContact() {
+  var el = document.getElementById('page-contact');
+  var top = el.getBoundingClientRect().top + window.scrollY + (window.innerHeight * 0.07);
+  window.scrollTo({ top: top, behavior: 'smooth' });
+}
+
+initBackgrounds();
+
+/* ── Water Caustic Background + Mouse Ripple ──────────────────────
+   Identical to gallery.html. RPi3-optimised: buffer 80×50,
+   frame-skip every 2nd frame, 18 particles, NO parallax scroll.
+────────────────────────────────────────────────────────────────── */
+(function() {
+    var canvas, ctx, W, H;
+    var t = 0, frameCount = 0;
+    var particles = [];
+    var ripples   = [];
+    var BW = 80, BH = 50;
+    var offscreen, offCtx, imgData, pix;
+    var vigGrad = null;
+
+    function rnd(a, b) { return a + Math.random() * (b - a); }
+
+    var WAVES = [
+        [0.030, 0.021, 0.55, 0.77],
+        [0.019, 0.038, 0.70, 0.52],
+        [0.045, 0.015, 0.40, 1.10],
+        [0.013, 0.050, 0.85, 0.38]
+    ];
+
+    function field(x, y, time) {
+        var v = 0;
+        for (var i = 0; i < 4; i++) {
+            var w = WAVES[i];
+            v += Math.sin(x * w[0] + y * w[1] + time * w[2] + w[3]);
+        }
+        return v;
+    }
+
+    function caustic(x, y, time) {
+        var eps = 1.0;
+        var c  = field(x, y, time);
+        var gx = field(x + eps, y, time) - c;
+        var gy = field(x, y + eps, time) - c;
+        var g2 = (gx*gx + gy*gy) / (4 * 4 * 4 * 0.04);
+        return Math.pow(Math.min(g2, 1.0), 0.7);
+    }
+
+    function writePixel(idx, v) {
+        /* Tông màu tối hơn, bớt xanh cyan, nghiêng về navy */
+        var r = 5  + v * 22;
+        var g = 18 + v * 85;
+        var b = 42 + v * 120;
+        if (v > 0.68) {
+            var ex = (v - 0.68) / 0.32;
+            r += ex * 110; g += ex * 120; b += ex * 80;
+        }
+        pix[idx]   = r < 255 ? r : 255;
+        pix[idx+1] = g < 255 ? g : 255;
+        pix[idx+2] = b < 255 ? b : 255;
+        pix[idx+3] = 255;
+    }
+
+    var R_MAX = 160, R_SPEED = 0.8, R_OPACITY = 0.26;
+    var R_COLOR = '148,217,255', R_THROTTLE = 200, R_MAX_COUNT = 3;
+    var lastRippleT = 0;
+
+    function Ripple(x, y) {
+        this.x = x; this.y = y; this.r = 3;
+        this.op = R_OPACITY;
+        this.opStep = (R_SPEED / (R_MAX - 3)) / 2;
+    }
+    Ripple.prototype.tick = function() { this.r += R_SPEED; this.op -= this.opStep; };
+    Ripple.prototype.draw = function() {
+        if (this.op <= 0) return;
+        ctx.save();
+        ctx.translate(this.x, this.y);
+        ctx.rotate(Math.PI / 4);
+        ctx.beginPath();
+        ctx.rect(-this.r, -this.r, this.r * 2, this.r * 2);
+        ctx.strokeStyle = 'rgba(' + R_COLOR + ',' + this.op.toFixed(3) + ')';
+        ctx.lineWidth = 1.0;
+        ctx.stroke();
+        ctx.restore();
+    };
+
+    function makeParticle() {
+        return {
+            x:  rnd(0, W || 1000),
+            y:  rnd(0, (H || 600) * 1.3),
+            r:  rnd(1.0, 2.2),
+            a:  rnd(0, 0.30),
+            da: rnd(0.0015, 0.006) * (Math.random() > 0.5 ? 1 : -1),
+            vx: rnd(-0.018, 0.018),
+            vy: rnd(-0.008, 0.008),
+        };
+    }
+
+    function initOffscreen() {
+        offscreen         = document.createElement('canvas');
+        offscreen.width   = BW;
+        offscreen.height  = BH;
+        offCtx   = offscreen.getContext('2d');
+        imgData  = offCtx.createImageData(BW, BH);
+        pix      = imgData.data;
+    }
+
+    var lastW = 0;
+    function resize() {
+        var newW = window.innerWidth;
+        var newH = (window.visualViewport ? window.visualViewport.height : window.innerHeight);
+        canvas.width  = newW;
+        canvas.height = newH;
+        W = newW; H = newH;
+        /* Rebuild vignette gradient mỗi lần (nhẹ, không gây visual glitch) */
+        vigGrad = ctx.createLinearGradient(0, 0, 0, H);
+        vigGrad.addColorStop(0,   'rgba(2,6,18,0.35)');
+        vigGrad.addColorStop(0.5, 'rgba(0,0,0,0)');
+        vigGrad.addColorStop(1,   'rgba(2,6,18,0.4)');
+        /* Chỉ rebuild particles khi WIDTH thay đổi đáng kể (xoay màn hình) */
+        if (Math.abs(newW - lastW) > 50) {
+            particles = [];
+            for (var i = 0; i < 18; i++) particles.push(makeParticle());
+            lastW = newW;
+        }
+    }
+
+    function drawAll() {
+        requestAnimationFrame(drawAll);
+        t += 0.006;
+        frameCount++;
+
+        ctx.clearRect(0, 0, W, H);
+
+        /* Caustic buffer — every other frame */
+        if (frameCount % 2 === 0) {
+            for (var py = 0; py < BH; py++) {
+                for (var px = 0; px < BW; px++) {
+                    writePixel((py * BW + px) * 4, caustic(px, py, t));
+                }
+            }
+            offCtx.putImageData(imgData, 0, 0);
+        }
+        ctx.imageSmoothingEnabled = true;
+        ctx.drawImage(offscreen, 0, 0, W, H);
+
+        /* Vignette — cached */
+        if (vigGrad) { ctx.fillStyle = vigGrad; ctx.fillRect(0, 0, W, H); }
+
+        /* Diamond ripples */
+        for (var ri = ripples.length - 1; ri >= 0; ri--) {
+            ripples[ri].tick();
+            ripples[ri].draw();
+            if (ripples[ri].op <= 0) ripples.splice(ri, 1);
+        }
+
+        /* Diamond particles — NO scroll parallax */
+        for (var i = 0; i < particles.length; i++) {
+            var p = particles[i];
+            p.a += p.da;
+            if (p.a > 0.35) { p.a = 0.35; p.da = -Math.abs(p.da) * rnd(0.9, 1.1); }
+            if (p.a < 0)   { p.a = 0;   p.da =  Math.abs(p.da) * rnd(0.9, 1.1);
+                             p.x = rnd(0, W); p.y = rnd(0, H * 1.3); }
+            p.x += p.vx;
+            p.y += p.vy;
+            if (p.x < 0) p.x = W;
+            if (p.x > W) p.x = 0;
+            if (p.y < -15 || p.y > H + 15 || p.a < 0.02) continue;
+
+            var sr = p.r * 2.8;
+            /* Soft glow halo */
+            var grd = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, sr * 2.2);
+            grd.addColorStop(0,  'rgba(195,238,255,' + (p.a * 0.28).toFixed(2) + ')');
+            grd.addColorStop(1,  'rgba(80,160,230,0)');
+            ctx.fillStyle = grd;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, sr * 2.2, 0, 6.283);
+            ctx.fill();
+            /* Diamond shape */
+            ctx.save();
+            ctx.translate(p.x, p.y);
+            ctx.rotate(Math.PI / 4);
+            ctx.fillStyle = 'rgba(195,238,255,' + (p.a * 0.7).toFixed(2) + ')';
+            ctx.fillRect(-sr, -sr, sr * 2, sr * 2);
+            ctx.restore();
+        }
+    }
+
+    function startWater() {
+        canvas = document.getElementById('bg-canvas');
+        if (!canvas) return;
+        ctx = canvas.getContext('2d');
+        initOffscreen();
+        resize();
+        /* Dùng visualViewport để tránh iPhone browser bar gây resize liên tục */
+        if (window.visualViewport) {
+            window.visualViewport.addEventListener('resize', resize, { passive: true });
+        } else {
+            window.addEventListener('resize', resize, { passive: true });
+        }
+        /* Mouse ripple */
+        window.addEventListener('mousemove', function(e) {
+            var now = Date.now();
+            if (now - lastRippleT < R_THROTTLE) return;
+            if (ripples.length >= R_MAX_COUNT) return;
+            lastRippleT = now;
+            ripples.unshift(new Ripple(e.clientX, e.clientY));
+        }, { passive: true });
+        /* Touch ripple — chỉ tạo khi tap/drag ngắn, không tạo khi scroll */
+        var touchStartY = 0, touchScrolling = false;
+        window.addEventListener('touchstart', function(e) {
+            touchStartY = e.touches[0].clientY;
+            touchScrolling = false;
+        }, { passive: true });
+        window.addEventListener('touchmove', function(e) {
+            var dy = Math.abs(e.touches[0].clientY - touchStartY);
+            if (dy > 10) { touchScrolling = true; return; } /* đang scroll dọc → bỏ qua */
+            var now = Date.now();
+            if (now - lastRippleT < R_THROTTLE * 2) return;
+            if (ripples.length >= R_MAX_COUNT) return;
+            lastRippleT = now;
+            ripples.unshift(new Ripple(e.touches[0].clientX, e.touches[0].clientY));
+        }, { passive: true });
+        drawAll();
+        canvas.style.transition = 'opacity 1.5s ease';
+        canvas.style.opacity    = '1';
+    }
+
+    /* Start after body.loaded */
+    var mo = new MutationObserver(function(ms) {
+        ms.forEach(function(m) {
+            if (m.target.classList.contains('loaded')) {
+                mo.disconnect();
+                setTimeout(startWater, 400);
+            }
+        });
+    });
+    mo.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+})();
+</script>
 </body>
 </html>

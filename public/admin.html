@@ -48,6 +48,9 @@
         <button type="button" class="nav-item active" data-tab="artworks">
           <span>🖼️</span> Tranh & Ảnh
         </button>
+        <button type="button" class="nav-item" data-tab="backgrounds">
+          <span>🌊</span> Ảnh nền trang chủ
+        </button>
         <button type="button" class="nav-item" data-tab="profile">
           <span>👤</span> Hồ sơ cá nhân
         </button>
@@ -162,6 +165,38 @@
         </div>
       </section>
 
+      <!-- TAB 1.5: BACKGROUNDS -->
+      <section class="tab-panel" id="tab-backgrounds">
+        <div class="panel-header">
+          <div>
+            <h2>Ảnh Nền Trang Chủ (Slideshow)</h2>
+            <p>Các bức ảnh tự động chuyển mượt mỗi 7 giây ở màn hình chính (riêng cho PC và Điện thoại).</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head-row">
+            <h3>Ảnh nền PC / Máy tính (Ngang)</h3>
+            <div>
+              <input type="file" id="bg-desktop-file" accept="image/*" hidden />
+              <button type="button" class="btn btn-primary btn-sm" id="add-bg-desktop-btn">+ Tải ảnh nền PC</button>
+            </div>
+          </div>
+          <div class="admin-art-grid" id="bg-desktop-grid"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head-row">
+            <h3>Ảnh nền Điện thoại (Dọc)</h3>
+            <div>
+              <input type="file" id="bg-mobile-file" accept="image/*" hidden />
+              <button type="button" class="btn btn-primary btn-sm" id="add-bg-mobile-btn">+ Tải ảnh nền Mobile</button>
+            </div>
+          </div>
+          <div class="admin-art-grid" id="bg-mobile-grid"></div>
+        </div>
+      </section>
+
       <!-- TAB 2: PROFILE -->
       <section class="tab-panel" id="tab-profile">
         <div class="panel-header">
@@ -215,9 +250,14 @@
               <input type="email" id="prof-email" />
             </div>
             <div class="field">
-              <label for="prof-contact-note">Ghi chú liên hệ</label>
-              <input type="text" id="prof-contact-note" />
+              <label for="prof-commission-url">Link nút Commission Request (Form / Carrd / Facebook...)</label>
+              <input type="url" id="prof-commission-url" placeholder="https://forms.gle/... (để trống nếu muốn ẩn nút)" />
             </div>
+          </div>
+
+          <div class="field">
+            <label for="prof-contact-note">Ghi chú liên hệ</label>
+            <input type="text" id="prof-contact-note" />
           </div>
 
           <div class="form-actions">

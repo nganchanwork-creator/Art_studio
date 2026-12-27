@@ -59,6 +59,7 @@
     siteData = await apiFetch('/api/site');
     $('sidebar-artist-name').textContent = siteData.profile.name || 'Studio';
     renderArtworksTab();
+    renderBackgroundsTab();
     renderProfileTab();
     renderSocialsTab();
     renderCommissionsTab();
@@ -204,6 +205,78 @@
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
+  // ---- TAB 1.5: BACKGROUNDS ----
+  function renderBackgroundsTab() {
+    const bgs = siteData.backgrounds || { desktop: [], mobile: [] };
+    renderBgList('bg-desktop-grid', bgs.desktop || [], 'desktop');
+    renderBgList('bg-mobile-grid', bgs.mobile || [], 'mobile');
+  }
+
+  function renderBgList(containerId, list, kind) {
+    const el = $(containerId);
+    if (!el) return;
+    if (!list.length) {
+      el.innerHTML = '<p class="field-hint">Chưa có ảnh nền nào. Bấm nút tải lên ở góc trên phải để thêm.</p>';
+      return;
+    }
+    el.innerHTML = list
+      .map(
+        (url, idx) => `
+      <div class="admin-art-item">
+        <img src="${escapeHtml(url)}" alt="Background ${idx + 1}" />
+        <div class="admin-art-body">
+          <div class="admin-art-meta">Ảnh #${idx + 1}</div>
+          <div class="admin-art-actions">
+            <button type="button" class="btn btn-danger btn-sm" data-del-bg-kind="${kind}" data-del-bg-idx="${idx}">Xóa ảnh</button>
+          </div>
+        </div>
+      </div>
+    `
+      )
+      .join('');
+
+    el.querySelectorAll('[data-del-bg-idx]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        if (!confirm('Xóa ảnh nền này khỏi slideshow?')) return;
+        const k = btn.dataset.delBgKind;
+        const idx = Number(btn.dataset.delBgIdx);
+        const nextDesktop = [...(siteData.backgrounds?.desktop || [])];
+        const nextMobile = [...(siteData.backgrounds?.mobile || [])];
+        if (k === 'desktop') nextDesktop.splice(idx, 1);
+        else nextMobile.splice(idx, 1);
+        try {
+          siteData.backgrounds = await apiFetch('/api/backgrounds', {
+            method: 'PUT',
+            body: JSON.stringify({ desktop: nextDesktop, mobile: nextMobile })
+          });
+          renderBackgroundsTab();
+          showToast('Đã xóa ảnh nền!');
+        } catch (err) {
+          showToast(err.message);
+        }
+      });
+    });
+  }
+
+  async function handleBgUpload(file, kind) {
+    try {
+      showToast('Đang tải ảnh nền lên...');
+      const url = await uploadImageFile(file);
+      const nextDesktop = [...(siteData.backgrounds?.desktop || [])];
+      const nextMobile = [...(siteData.backgrounds?.mobile || [])];
+      if (kind === 'desktop') nextDesktop.push(url);
+      else nextMobile.push(url);
+      siteData.backgrounds = await apiFetch('/api/backgrounds', {
+        method: 'PUT',
+        body: JSON.stringify({ desktop: nextDesktop, mobile: nextMobile })
+      });
+      renderBackgroundsTab();
+      showToast('Đã thêm ảnh nền mới!');
+    } catch (err) {
+      showToast(err.message);
+    }
+  }
+
   // ---- TAB 2: PROFILE ----
   function renderProfileTab() {
     const p = siteData.profile || {};
@@ -215,6 +288,7 @@
     $('prof-location').value = p.location || '';
     $('prof-bio').value = p.bio || '';
     $('prof-email').value = p.email || '';
+    $('prof-commission-url').value = p.commissionUrl || '';
     $('prof-contact-note').value = p.contactNote || '';
   }
 
@@ -489,6 +563,20 @@
       }
     });
 
+    // Background uploads (Desktop & Mobile)
+    $('add-bg-desktop-btn').addEventListener('click', () => $('bg-desktop-file').click());
+    $('bg-desktop-file').addEventListener('change', async () => {
+      const f = $('bg-desktop-file').files?.[0];
+      if (f) await handleBgUpload(f, 'desktop');
+      $('bg-desktop-file').value = '';
+    });
+    $('add-bg-mobile-btn').addEventListener('click', () => $('bg-mobile-file').click());
+    $('bg-mobile-file').addEventListener('change', async () => {
+      const f = $('bg-mobile-file').files?.[0];
+      if (f) await handleBgUpload(f, 'mobile');
+      $('bg-mobile-file').value = '';
+    });
+
     // Avatar upload
     $('avatar-upload-btn').addEventListener('click', () => $('avatar-file-input').click());
     $('avatar-file-input').addEventListener('change', async () => {
@@ -520,6 +608,7 @@
             location: $('prof-location').value.trim(),
             bio: $('prof-bio').value.trim(),
             email: $('prof-email').value.trim(),
+            commissionUrl: $('prof-commission-url').value.trim(),
             contactNote: $('prof-contact-note').value.trim()
           })
         });

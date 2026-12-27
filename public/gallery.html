@@ -1,0 +1,1249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gallery | Zuzuame</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400&family=Josefin+Sans:wght@100;200;300&display=swap" rel="stylesheet">
+<style>
+:root { --ocean: #3a9fd8; --bg: #071a2e; --text-light: rgba(255,255,255,0.4); --text-mid: rgba(255,255,255,0.7); }
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: 'Josefin Sans', sans-serif; background: var(--bg); color: white; overflow-x: clip; cursor: url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%3E%3Cpolygon%20points%3D%228%2C1%2015%2C8%208%2C15%201%2C8%22%20fill%3D%22none%22%20stroke%3D%22rgba%28148%2C217%2C255%2C0.9%29%22%20stroke-width%3D%221.2%22/%3E%3Cpolygon%20points%3D%228%2C5.5%2010.5%2C8%208%2C10.5%205.5%2C8%22%20fill%3D%22rgba%28148%2C217%2C255%2C0.9%29%22/%3E%3C/svg%3E') 8 8, crosshair; }
+
+/* Background canvas — particles injected by JS after body.loaded */
+
+/* Nav */
+nav { position: fixed; top: 0; left: 0; right: 0; display: flex; align-items: center; padding: 35px 52px; z-index: 500; background: linear-gradient(to bottom, rgba(7,26,46,0.96) 60%, transparent); }
+.nav-links { display: flex; gap: 40px; list-style: none; }
+.nav-links a { font-size: 10px; letter-spacing: 4px; text-transform: uppercase; color: var(--text-light); text-decoration: none; cursor: url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%3E%3Cpolygon%20points%3D%228%2C1%2015%2C8%208%2C15%201%2C8%22%20fill%3D%22rgba%2858%2C159%2C216%2C0.15%29%22%20stroke%3D%22rgba%28148%2C217%2C255%2C1%29%22%20stroke-width%3D%221.2%22/%3E%3Cpolygon%20points%3D%228%2C5%2011%2C8%208%2C11%205%2C8%22%20fill%3D%22rgba%28148%2C217%2C255%2C1%29%22/%3E%3C/svg%3E') 8 8, pointer; font-weight: 200; transition: 0.3s; }
+.nav-links a:hover, .nav-links a.active { color: white; }
+.lang-toggle { font-size: 10px; letter-spacing: 2px; display: flex; gap: 10px; align-items: center; margin-left: auto; }
+.lang-toggle span { cursor: url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%3E%3Cpolygon%20points%3D%228%2C1%2015%2C8%208%2C15%201%2C8%22%20fill%3D%22rgba%2858%2C159%2C216%2C0.15%29%22%20stroke%3D%22rgba%28148%2C217%2C255%2C1%29%22%20stroke-width%3D%221.2%22/%3E%3Cpolygon%20points%3D%228%2C5%2011%2C8%208%2C11%205%2C8%22%20fill%3D%22rgba%28148%2C217%2C255%2C1%29%22/%3E%3C/svg%3E') 8 8, pointer; color: var(--text-light); transition: 0.3s; }
+.lang-toggle span.active { color: white; }
+.lang-sep { color: rgba(255,255,255,0.15); }
+@media (max-width: 600px) {
+    nav { padding: 30px 20px; display: flex; justify-content: space-between; align-items: center; }
+    .nav-links { gap: 4px; }
+    .nav-links a { font-size: 10px; letter-spacing: 1px; padding: 12px 4px; display: inline-block; }
+    .lang-toggle { gap: 2px; } .lang-toggle span { font-size: 10px; padding: 12px 4px; display: inline-block; }
+    .gallery-container { padding: 72px 0 40px; }
+    .gallery-label { font-family: 'Cormorant Garamond', serif; font-size: clamp(20px, 7vw, 36px); font-weight: 300; letter-spacing: 10px; }
+    .gallery-tabs { gap: 14px; margin-bottom: 28px; }
+    .cluster-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .cluster-inner { justify-content: flex-start; padding: 0 12px; }
+}
+
+/* Loading */
+#loading-screen {
+    position: fixed; inset: 0; background: #071a2e; z-index: 10000;
+    display: flex; align-items: center; justify-content: center;
+    /* KHÔNG transition opacity — dùng JS để set display:none ngay sau khi animation của gallery xong */
+}
+#loading-screen.fade-out {
+    animation: lsFadeOut 0.7s ease-out forwards;
+}
+@keyframes lsFadeOut {
+    0%   { opacity: 1; }
+    100% { opacity: 0; visibility: hidden; pointer-events: none; }
+}
+.loader-content { text-align: center; }
+.loader-circle { width: 40px; height: 40px; border: 2px solid rgba(58,159,216,0.1); border-top: 2px solid var(--ocean); border-radius: 50%; margin: 0 auto 20px; animation: spin 1s linear infinite; }
+.loader-text { font-family: 'Josefin Sans', sans-serif; font-size: 10px; letter-spacing: 5px; color: rgba(255,255,255,0.5); text-transform: uppercase; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Header */
+.gallery-container { padding: 0; text-align: center; position: relative; z-index: 1; }
+.gallery-label { font-family: 'Cormorant Garamond', serif; font-size: clamp(28px, 5vw, 52px); font-weight: 300; letter-spacing: 12px; margin-bottom: 6px; }
+.gallery-label-sub { font-size: 10px; letter-spacing: 4px; text-transform: uppercase; color: var(--text-light); font-weight: 200; margin-bottom: 28px; }
+.gallery-container { opacity: 0; transform: translateY(14px); transition: opacity 0.8s cubic-bezier(0.2,0.8,0.2,1), transform 0.8s cubic-bezier(0.2,0.8,0.2,1); }
+body.loaded .gallery-container { opacity: 1; transform: translateY(0); }
+.gallery-tabs { display: flex; justify-content: center; gap: 28px; margin-top: 18px; margin-bottom: 36px; list-style: none; opacity: 0; transition: opacity 0.4s ease 0.3s; }
+body.loaded .gallery-tabs { opacity: 1; }
+.gallery-tabs li { font-size: 9px; letter-spacing: 3px; text-transform: uppercase; color: rgba(255,255,255,0.35); cursor: url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%3E%3Cpolygon%20points%3D%228%2C1%2015%2C8%208%2C15%201%2C8%22%20fill%3D%22rgba%2858%2C159%2C216%2C0.15%29%22%20stroke%3D%22rgba%28148%2C217%2C255%2C1%29%22%20stroke-width%3D%221.2%22/%3E%3Cpolygon%20points%3D%228%2C5%2011%2C8%208%2C11%205%2C8%22%20fill%3D%22rgba%28148%2C217%2C255%2C1%29%22/%3E%3C/svg%3E') 8 8, pointer;; transition: 0.3s; padding-bottom: 4px; border-bottom: 1px solid transparent; }
+.gallery-tabs li.active, .gallery-tabs li:hover { color: white; border-bottom-color: var(--ocean); }
+
+/* Cluster — Y scroll tự nhiên theo window, X pan qua overflow-x */
+.cluster-wrap {
+    width: 100vw;
+    overflow-x: auto;
+    overflow-y: visible;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    touch-action: none; /* JS handle cả X lẫn Y — cần để preventDefault hoạt động */
+    user-select: none;
+    position: relative;
+}
+.cluster-wrap::-webkit-scrollbar { display: none; }
+
+/* Header luôn căn giữa viewport X, scroll theo Y bình thường */
+.gallery-header-fixed {
+    width: 100vw;
+    text-align: center;
+    padding: 90px 20px 24px;
+    position: relative;
+    left: 0;
+}
+.gallery-header-fixed .gallery-label { margin-bottom: 6px; }
+.gallery-header-fixed .gallery-tabs  { margin-bottom: 0; }
+
+/* Xoá style cũ không dùng nữa */
+.gallery-header-inner { display: none; }
+
+.cluster-inner { display: block; padding: 0 0 120px; }
+.cluster { position: relative; display: inline-block; }
+.cluster-centred { display: flex; justify-content: center; padding: 0 40px; min-width: 100vw; }
+
+/* Fade top — fixed, hiện dần khi scroll xuống qua header */
+.cluster-fade-top {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    height: 110px;
+    pointer-events: none;
+    z-index: 30;
+    opacity: 0;
+    background: linear-gradient(to bottom, #040f24 30%, rgba(4,15,36,0) 100%);
+    transition: opacity 0.3s;
+}
+/* Fade bot — fixed, luôn hiện ở bottom viewport */
+.cluster-fade-bot {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    height: 90px;
+    pointer-events: none;
+    z-index: 30;
+    background: linear-gradient(to top, #040f24 0%, rgba(4,15,36,0) 100%);
+}
+
+/*
+  DIAMOND CELL — dùng clip-path thay vì rotate
+  Ô vuông S×S, clip thành hình thoi bằng polygon(50% 0, 100% 50%, 50% 100%, 0 50%)
+  Ảnh bên trong fill 100% ô vuông → tự nhiên fill hình thoi
+  → Không có vấn đề bounding box overlap nữa
+*/
+.dm {
+    position: absolute;
+    cursor: url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%3E%3Cpolygon%20points%3D%228%2C1%2015%2C8%208%2C15%201%2C8%22%20fill%3D%22rgba%2858%2C159%2C216%2C0.15%29%22%20stroke%3D%22rgba%28148%2C217%2C255%2C1%29%22%20stroke-width%3D%221.2%22/%3E%3Cpolygon%20points%3D%228%2C5%2011%2C8%208%2C11%205%2C8%22%20fill%3D%22rgba%28148%2C217%2C255%2C1%29%22/%3E%3C/svg%3E') 8 8, pointer;
+    clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
+    background: #09213a;
+    transition: filter 0.3s;
+    overflow: hidden;
+    opacity: 0;
+    transform: scale(0.88);
+    animation: dmReveal 0.5s cubic-bezier(0.2,0.8,0.2,1) forwards;
+    animation-play-state: paused;
+}
+body.loaded .dm {
+    animation-play-state: running;
+}
+@keyframes dmReveal {
+    to { opacity: 1; transform: scale(1); }
+}
+.dm:hover { z-index: 10; }
+.dm img {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
+    object-fit: cover;
+    opacity: 0; transition: opacity 0.35s;
+    pointer-events: none;
+}
+.dm img.loaded { opacity: 1; }
+.dm img { filter: brightness(1.0); transition: filter 0.35s; }
+.dm:hover img { filter: brightness(1.05); }
+
+/* Diamond border via ::before (clip-path clips border, so use outline trick) */
+.dm::before {
+    content: '';
+    position: absolute; inset: 0;
+    clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
+    background: transparent;
+    box-shadow: inset 0 0 0 1px rgba(176,217,247,0.15);
+    z-index: 3; pointer-events: none;
+    transition: box-shadow 0.3s;
+}
+.dm:hover::before { box-shadow: inset 0 0 0 1px rgba(176,217,247,0.5); }
+
+/* Overlay — dim by default, lift on hover */
+.dm::after { content: ''; position: absolute; inset: 0; z-index: 2; pointer-events: none; background: rgba(4,15,32,0.24); transition: background 0.35s; }
+.dm:hover::after { background: rgba(4,15,32,0.0); }
+
+/* Hover info — positioned relative to diamond, rotated back */
+.dm-info {
+    position: absolute; inset: 0; z-index: 4;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    opacity: 0; transition: opacity 0.3s;
+    pointer-events: none; text-align: center; padding: 20%;
+    gap: 4px;
+}
+.dm:hover .dm-info { opacity: 1; }
+.dm-title { font-family: 'Cormorant Garamond', serif; font-weight: 300; letter-spacing: 1.5px; color: #fff; text-shadow: 0 1px 8px rgba(0,0,0,0.95); line-height: 1.2; }
+.dm-cat { font-size: 7px; letter-spacing: 2px; text-transform: uppercase; color: #b0d9f7; font-weight: 200; text-shadow: 0 1px 6px rgba(0,0,0,0.9); }
+
+/* Spotlight pulse */
+.dm.spot::before { box-shadow: inset 0 0 0 1px rgba(58,159,216,0.3); animation: spulse 3.5s ease-in-out infinite; }
+@keyframes spulse { 0%,100% { box-shadow: inset 0 0 0 1px rgba(58,159,216,0.2); } 50% { box-shadow: inset 0 0 0 1px rgba(176,217,247,0.5); } }
+
+.empty-msg { color: rgba(255,255,255,0.25); font-size: 9px; letter-spacing: 3px; padding: 60px 20px; text-align: center; }
+
+/* Lightbox */
+#lightbox { position: fixed; inset: 0; background: rgba(4,15,26,0.96); z-index: 100000; display: none; align-items: center; justify-content: center; opacity: 0; transition: opacity 0.35s; cursor: url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%3E%3Cpolygon%20points%3D%228%2C1%2015%2C8%208%2C15%201%2C8%22%20fill%3D%22none%22%20stroke%3D%22rgba%28148%2C217%2C255%2C0.9%29%22%20stroke-width%3D%221.2%22/%3E%3Cpolygon%20points%3D%228%2C5.5%2010.5%2C8%208%2C10.5%205.5%2C8%22%20fill%3D%22rgba%28148%2C217%2C255%2C0.9%29%22/%3E%3C/svg%3E') 8 8, crosshair; touch-action: none; overscroll-behavior: none; }
+#lightbox.active { display: flex; opacity: 1; }
+#lightbox .lb-box { transform: scale(0.92); transition: transform 0.35s cubic-bezier(0.2,0.8,0.2,1); }
+#lightbox.active .lb-box { transform: scale(1); }
+.lb-box { position: relative; cursor: url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%3E%3Cpolygon%20points%3D%228%2C1%2015%2C8%208%2C15%201%2C8%22%20fill%3D%22none%22%20stroke%3D%22rgba%28148%2C217%2C255%2C0.9%29%22%20stroke-width%3D%221.2%22/%3E%3Cpolygon%20points%3D%228%2C5.5%2010.5%2C8%208%2C10.5%205.5%2C8%22%20fill%3D%22rgba%28148%2C217%2C255%2C0.9%29%22/%3E%3C/svg%3E') 8 8, crosshair; display: flex; flex-direction: column; align-items: center; max-width: 80vw; z-index: 2; }
+#lightbox-img { max-height: 72vh; max-width: 100%; object-fit: contain; display: block; transition: transform 0.28s cubic-bezier(0.2,0.8,0.2,1), opacity 0.28s; cursor: url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%3E%3Cpolygon%20points%3D%228%2C1%2015%2C8%208%2C15%201%2C8%22%20fill%3D%22none%22%20stroke%3D%22rgba%28148%2C217%2C255%2C0.9%29%22%20stroke-width%3D%221.2%22/%3E%3Cpolygon%20points%3D%228%2C5.5%2010.5%2C8%208%2C10.5%205.5%2C8%22%20fill%3D%22rgba%28148%2C217%2C255%2C0.9%29%22/%3E%3C/svg%3E') 8 8, crosshair; }
+.lb-info { margin-top: 20px; text-align: center; }
+.lb-title { font-family: 'Cormorant Garamond', serif; font-size: 22px; letter-spacing: 5px; font-weight: 300; }
+.lb-cat { font-size: 9px; color: var(--ocean); letter-spacing: 3px; margin-top: 6px; text-transform: uppercase; }
+.lb-count { font-size: 8px; color: rgba(255,255,255,0.3); letter-spacing: 2px; margin-top: 8px; }
+.lb-arr { position: fixed; top: 0; bottom: 0; width: 80px; background: none; border: none; color: white; font-size: 28px; cursor: url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%3E%3Cpolygon%20points%3D%228%2C1%2015%2C8%208%2C15%201%2C8%22%20fill%3D%22rgba%2858%2C159%2C216%2C0.15%29%22%20stroke%3D%22rgba%28148%2C217%2C255%2C1%29%22%20stroke-width%3D%221.2%22/%3E%3Cpolygon%20points%3D%228%2C5%2011%2C8%208%2C11%205%2C8%22%20fill%3D%22rgba%28148%2C217%2C255%2C1%29%22/%3E%3C/svg%3E') 8 8, pointer;; opacity: 0.3; transition: opacity 0.3s; display: flex; align-items: center; justify-content: center; z-index: 3; }
+.lb-arr:hover { opacity: 1; }
+.lb-prev { left: 0; } .lb-next { right: 0; }
+.lb-close { position: fixed; top: 16px; right: 16px; z-index: 100010; background: none; border: 1px solid rgba(255,255,255,0.15); color: rgba(255,255,255,0.5); width: 34px; height: 34px; cursor: url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%3E%3Cpolygon%20points%3D%228%2C1%2015%2C8%208%2C15%201%2C8%22%20fill%3D%22rgba%2858%2C159%2C216%2C0.15%29%22%20stroke%3D%22rgba%28148%2C217%2C255%2C1%29%22%20stroke-width%3D%221.2%22/%3E%3Cpolygon%20points%3D%228%2C5%2011%2C8%208%2C11%205%2C8%22%20fill%3D%22rgba%28148%2C217%2C255%2C1%29%22/%3E%3C/svg%3E') 8 8, pointer;; font-size: 13px; transition: 0.2s; }
+.lb-close:hover { color: white; border-color: rgba(255,255,255,0.4); }
+@media (max-width: 768px) { .lb-arr { width: 44px; font-size: 20px; } #lightbox-img { max-height: 60vh; } }
+</style>
+</head>
+<body>
+
+<canvas id="bg-canvas" style="position:fixed;inset:0;z-index:0;pointer-events:none;opacity:0;transition:opacity 1.2s ease;"></canvas>
+
+<div id="loading-screen">
+    <div class="loader-content">
+        <div class="loader-circle"></div>
+        <div class="loader-text">Gallery</div>
+    </div>
+</div>
+
+<nav>
+  <ul class="nav-links">
+    <li><a href="index.html" id="nav-home">Home</a></li>
+    <li><a href="gallery.html" class="active" id="nav-gallery">Gallery</a></li>
+    <li><a href="index.html#contact" id="nav-contact" onclick="sessionStorage.setItem('scrollTo','contact')">Contact</a></li>
+  </ul>
+  <div class="lang-toggle">
+    <span class="active lang-btn" onclick="setLang('en',this)">EN</span>
+    <span class="lang-sep">|</span>
+    <span class="lang-btn" onclick="setLang('vi',this)">VI</span>
+    <span class="lang-sep">|</span>
+    <span class="lang-btn" onclick="setLang('jp',this)">JP</span>
+  </div>
+</nav>
+
+<div class="gallery-container">
+    <!-- Header: scroll theo Y nhưng luôn căn giữa theo X viewport -->
+    <div class="gallery-header-fixed">
+        <h1 class="gallery-label" id="gal-title">Gallery</h1>
+        <ul class="gallery-tabs" id="gallery-tabs">
+            <li class="active" data-filter="all" id="tab-all">All</li>
+        </ul>
+    </div>
+    <!-- Cluster: scroll X riêng, Y theo window -->
+    <div class="cluster-wrap">
+        <div class="cluster-inner">
+            <div class="cluster-centred">
+                <div class="cluster" id="cluster"></div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="cluster-fade-top"></div>
+<div class="cluster-fade-bot"></div>
+
+<div id="lightbox">
+    <button class="lb-close" onclick="event.stopPropagation();closeLB()">&#10005;</button>
+    <div class="lb-box" onclick="event.stopPropagation()">
+        <img id="lightbox-img" src="" onclick="event.stopPropagation()">
+        <div class="lb-info">
+            <h2 id="lb-title" class="lb-title"></h2>
+            <p id="lb-cat" class="lb-cat"></p>
+            <p id="lb-count" class="lb-count"></p>
+        </div>
+    </div>
+    <button class="lb-arr lb-prev" onclick="event.stopPropagation();changeLB(-1)">&#10094;</button>
+    <button class="lb-arr lb-next" onclick="event.stopPropagation();changeLB(1)">&#10095;</button>
+</div>
+
+<script>
+/*
+  LAYOUT ENGINE — clip-path diamond, no rotation issues
+  ═══════════════════════════════════════════════════════
+
+  Dùng clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%)
+  thay vì CSS rotate(45°).
+
+  Một ô hình thoi kích thước S×S (bounding box vuông S×S):
+    - Chiều ngang từ tip trái đến tip phải = S
+    - Chiều dọc từ tip trên đến tip dưới = S
+    - Khi đặt 2 ô kề nhau không overlap:
+        Ngang: tâm cách nhau S (tip phải ô 1 chạm tip trái ô 2)
+        Dọc:   tâm cách nhau S
+
+  Theo công thức của bạn (trong không gian trước khi xoay 45°):
+    - step_x = 1.44a  (trong không gian vuông)
+    - row_offset_x = 0.72a
+    - row_overlap_y = 0.28a  (thụt lên)
+
+  Nhưng với clip-path, ô có bounding box S×S và diamond fit khít trong đó.
+  Hai ô đặt ở (cx1, cy1) và (cx2, cy2):
+    - Không overlap ngang khi |cx2-cx1| >= S
+    - Không overlap dọc khi |cy2-cy1| >= S
+    - Để chạm mép nhau: khoảng cách tâm = S
+
+  Pattern tiling đúng cho VOEZ:
+    Hàng chẵn: x = col * S,              y = row * S * 0.5
+    Hàng lẻ:  x = col * S + S*0.5,      y = row * S * 0.5
+
+  Với khoảng cách này, các tip chạm nhau hoàn hảo (không overlap, không gap).
+  Thêm GAP nhỏ để tạo khoảng trống giữa các ô.
+
+  Spotlight: kích thước 2S×2S, tại vị trí đặc biệt.
+
+  Responsive: tính N_COLS từ window.innerWidth.
+*/
+
+const GAP  = 4;   // khoảng cách giữa các tip (px)
+const PAD  = 0;  // canvas padding
+
+let allArt = [], filteredArt = [], currentIdx = 0;
+let cellSize = 110; // sẽ được tính lại theo window width
+
+function getCellSize() {
+    // Giữ size ổn định, chỉ giảm nhẹ ở mobile thực sự nhỏ
+    const w = window.innerWidth;
+    if (w >= 1400) return 200;
+    if (w >= 900)  return 178;
+    return 155;  // mobile: giảm cột thay vì giảm size
+}
+
+function getNCols() {
+    const w = window.innerWidth;
+    if (w >= 1600) return 5;
+    if (w >= 1200) return 4;
+    if (w >= 900)  return 3;
+    if (w >= 600)  return 2;
+    return 2;
+}
+
+/* Language */
+const LANG = {
+    en: { home:'Home', gallery:'Gallery', sub:'', contact:'Contact', all:'All', orig:'Original', fan:'Fanart', comm:'Commission' },
+    vi: { home:'Trang chủ', gallery:'Phòng tranh', sub:'', contact:'Liên hệ', all:'Tất cả', orig:'Original', fan:'Fanart', comm:'Commission' },
+    jp: { home:'ホーム', gallery:'ギャラリー', sub:'', contact:'コンタクト', all:'すべて', orig:'オリジナル', fan:'ファンアート', comm:'依頼' },
+};
+let _galLang = 'en';
+function setLang(lang, el) {
+    const c = LANG[lang];
+    _galLang = lang;
+    document.getElementById('nav-home').textContent    = c.home;
+    document.getElementById('nav-gallery').textContent = c.gallery;
+    document.getElementById('nav-contact').textContent = c.contact;
+    document.getElementById('gal-title').textContent   = c.gallery;
+    const tabAll = document.getElementById('tab-all');
+    if (tabAll) tabAll.textContent = c.all;
+    document.querySelectorAll('#gallery-tabs li[data-filter="Original"]').forEach(t => t.textContent = c.orig);
+    document.querySelectorAll('#gallery-tabs li[data-filter="Fanart"]').forEach(t => t.textContent = c.fan);
+    document.querySelectorAll('.lang-toggle span.lang-btn').forEach(s => s.classList.remove('active'));
+    if (el) el.classList.add('active');
+    localStorage.setItem('zuzu-lang', lang);
+}
+
+/* Khôi phục ngôn ngữ đã chọn */
+function restoreLang() {
+    const saved = localStorage.getItem('zuzu-lang');
+    if (saved && saved !== 'en') {
+        const el = document.querySelector('.lang-btn[onclick*="' + saved + '"]');
+        if (el) setLang(saved, el);
+    }
+}
+
+function renderGalleryTabs(categories) {
+    const ul = document.getElementById('gallery-tabs');
+    const c = LANG[_galLang] || LANG.en;
+    ul.innerHTML = '';
+
+    const allLi = document.createElement('li');
+    allLi.className = 'active';
+    allLi.dataset.filter = 'all';
+    allLi.id = 'tab-all';
+    allLi.textContent = c.all;
+    ul.appendChild(allLi);
+
+    (categories || []).forEach(cat => {
+        const li = document.createElement('li');
+        li.dataset.filter = cat;
+        if (cat === 'Original') li.textContent = c.orig;
+        else if (cat === 'Fanart') li.textContent = c.fan;
+        else li.textContent = cat;
+        ul.appendChild(li);
+    });
+
+    ul.querySelectorAll('li').forEach(tab => {
+        tab.addEventListener('click', () => {
+            const cur = ul.querySelector('li.active');
+            if (cur) cur.classList.remove('active');
+            tab.classList.add('active');
+            const f = tab.dataset.filter;
+            filteredArt = f === 'all' ? [...allArt] : allArt.filter(a => a.category === f);
+            renderCluster(filteredArt, f === 'all');
+        });
+    });
+}
+
+/* Data */
+async function init() {
+    try {
+        const res = await fetch('/api/site');
+        const site = await res.json();
+        if (site.profile?.name) {
+            document.title = `Gallery | ${site.profile.name}`;
+        }
+        renderGalleryTabs(site.categories || []);
+        allArt = (site.artworks || []).map((a, i) => ({
+            id: a.id || i + 1,
+            file: a.image,
+            thumb: a.thumb || a.image,
+            title: a.title || '',
+            category: a.category || ''
+        }));
+        filteredArt = [...allArt];
+        renderCluster(filteredArt, true);
+    } catch(e) { console.error(e); }
+    setTimeout(() => {
+        const ls = document.getElementById('loading-screen');
+        ls.classList.add('fade-out');
+        setTimeout(() => {
+            ls.style.display = 'none';
+            document.body.classList.add('loaded');
+        }, 700);
+    }, 500);
+}
+
+/* Layout */
+function computePlaces(items, spotMode) {
+    /*
+      Diamond tiling với clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%)
+      Bounding box mỗi ô = S×S. Tip chạm tip khi tâm cách nhau S (ngang hoặc dọc).
+
+      Pattern so le 2 chiều:
+        hàng chẵn (r=0,2,4...): cx = col*STEP_X + S/2
+        hàng lẻ  (r=1,3,5...): cx = col*STEP_X + S/2 + STEP_X*0.5  (lệch nửa bước)
+        cy = row * STEP_Y + S/2
+        STEP_X = S + GAP,  STEP_Y = (S+GAP)*0.5
+
+      SPOT MODE — lấp khoảng trống dưới spotlight:
+        Spotlight (SL×SL, SL=2S+GAP) đặt bên trái, chiếm 2 hàng theo chiều cao.
+        Spotlight tương đương ~2 cột medium về chiều rộng.
+
+        Rows 0..1: col bắt đầu từ 0 (bên phải spotlight), lên tới N-1
+        Rows 2+:   col bắt đầu từ -SPOT_COLS (lấp vào dưới spotlight)
+
+        SPOT_COLS = số cột medium vừa khít bên dưới spotlight ≈ 2
+        (SL / STEP_X, làm tròn lên để không bị hở)
+    */
+    const S      = cellSize;
+    const SL     = S * 2 + GAP;
+    const STEP_X = S + GAP;
+    const STEP_Y = (S + GAP) * 0.5;
+    const N      = getNCols();
+
+    const places = [];
+
+    if (spotMode && items.length > 0) {
+        // Căn spotlight top tip với medium row-0 top tip:
+        //   spotCY - SL/2 = y0 - S/2  →  spotCY = y0 - S/2 + SL/2
+        // y0 = S/2  →  spotCY = SL/2
+        const y0     = S / 2;           // cy của medium row-0 (top tip tại y=0)
+        const spotCY = SL / 2 - S / 2 - 2;
+
+        // Spotlight cx: right tip chạm left tip col-0 + GAP
+        // col-0 left tip = 0 - S/2 + S/2 = 0? No:
+        // col-0 cx = 0*STEP_X + S/2 = S/2
+        // col-0 left tip = S/2 - S/2 = 0
+        // spotCX + SL/2 + GAP = 0  →  spotCX = -SL/2 - GAP
+        const spotCX = -SL / 2 - GAP;
+
+        places.push({ cx: spotCX, cy: spotCY, sz: SL, isSpot: true, item: items[0], idx: 0 });
+
+        const SPOT_COLS = Math.ceil(SL / STEP_X);  // ≈ 2 cols spotlight chiếm
+
+        let ii = 1, row = 0;
+        while (ii < items.length) {
+            const colStart = row < 2 ? 0 : -SPOT_COLS;
+            const colEnd   = N - 1;
+            for (let col = colStart; col <= colEnd && ii < items.length; col++) {
+                const x = col * STEP_X + S / 2 - (row % 2) * STEP_X * 0.5;
+                const y = y0 + row * STEP_Y;
+                places.push({ cx: x, cy: y, sz: S, item: items[ii], idx: ii });
+                ii++;
+            }
+            row++;
+        }
+    } else {
+        // Filter mode: uniform grid, không spotlight
+        let ii = 0, row = 0;
+        while (ii < items.length) {
+            for (let col = 0; col < N && ii < items.length; col++) {
+                const x = col * STEP_X + S / 2 - (row % 2) * STEP_X * 0.5;
+                const y = S / 2 + row * STEP_Y;
+                places.push({ cx: x, cy: y, sz: S, item: items[ii], idx: ii });
+                ii++;
+            }
+            row++;
+        }
+    }
+    return places;
+}
+
+function renderCluster(items, spotMode) {
+    cellSize = getCellSize();
+    const cluster = document.getElementById('cluster');
+    cluster.innerHTML = '';
+
+    if (!items.length) {
+        cluster.style.cssText = 'width:400px;height:200px;';
+        cluster.innerHTML = '<p class="empty-msg">No works in this category.</p>';
+        return;
+    }
+
+    const places = computePlaces(items, spotMode);
+
+    // Normalise
+    const minX = Math.min(...places.map(p => p.cx - p.sz/2));
+    const minY = Math.min(...places.map(p => p.cy - p.sz/2));
+    const maxX = Math.max(...places.map(p => p.cx + p.sz/2));
+    const maxY = Math.max(...places.map(p => p.cy + p.sz/2));
+    const offX = -minX + PAD, offY = -minY + PAD;
+
+    cluster.style.width  = (maxX - minX + PAD*2) + 'px';
+    cluster.style.height = (maxY - minY + PAD*2) + 'px';
+
+    places.forEach(p => {
+        const cx = p.cx + offX, cy = p.cy + offY, sz = p.sz;
+        const el = document.createElement('div');
+        el.className = 'dm' + (p.isSpot ? ' spot' : '');
+        el.style.left   = (cx - sz/2) + 'px';
+        el.style.top    = (cy - sz/2) + 'px';
+        el.style.width  = sz + 'px';
+        el.style.height = sz + 'px';
+
+        const img = document.createElement('img');
+        img.loading = p.isSpot ? 'eager' : 'lazy';
+        img.alt = p.item.title;
+        img.onload  = () => img.classList.add('loaded');
+        img.onerror = () => { img.style.opacity='.05'; img.classList.add('loaded'); };
+        img.src = p.item.thumb;
+        el.appendChild(img);
+
+        const info = document.createElement('div');
+        info.className = 'dm-info';
+        const fs = Math.max(10, sz*0.10)+'px';  /* uniform size for spot and medium */
+        info.innerHTML =
+            `<span class="dm-title" style="font-size:${fs}">${p.item.title}</span>` +
+            `<span class="dm-cat">${p.item.category}</span>`;
+        el.appendChild(info);
+
+        el.addEventListener('click', () => openLB(p.idx));
+        el.style.animationDelay = (p.idx * 30) + 'ms';
+        cluster.appendChild(el);
+    });
+
+    // Throttled preload
+    let pi = 0;
+    function preloadNext() {
+        if (pi >= items.length) return;
+        const pimg = new Image();
+        pimg.onload = pimg.onerror = () => setTimeout(preloadNext, pi < 4 ? 80 : 320);
+        pimg.src = items[pi++].file;
+    }
+    setTimeout(preloadNext, 900);
+
+  // Căn giữa cluster theo X khi lần đầu load
+  if (!renderCluster._centred) {
+    renderCluster._centred = true;
+    requestAnimationFrame(() => {
+      const wrap = document.querySelector('.cluster-wrap');
+      if (wrap) {
+        const over = wrap.scrollWidth - wrap.clientWidth;
+        if (over > 0) wrap.scrollLeft = over / 2;
+      }
+    });
+  }
+}
+
+/* Responsive resize */
+let resizeTimer, lastRenderWidth = window.innerWidth;
+window.addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => {
+        if (window.innerWidth === lastRenderWidth) return;
+        lastRenderWidth = window.innerWidth;
+        const f = document.querySelector('.gallery-tabs li.active').dataset.filter;
+        renderCluster(filteredArt, f === 'all');
+    }, 250);
+});
+
+/* Fade-top opacity theo scroll */
+const fadeTopEl = document.querySelector('.cluster-fade-top');
+function updateFadeTop() {
+    if (!fadeTopEl) return;
+    const ratio = Math.min(1, window.scrollY / 120);
+    fadeTopEl.style.opacity = ratio;
+}
+window.addEventListener('scroll', updateFadeTop, { passive: true });
+updateFadeTop();
+
+/* Filter */
+document.querySelectorAll('.gallery-tabs li').forEach(tab => {
+    tab.addEventListener('click', () => {
+        document.querySelector('.gallery-tabs li.active').classList.remove('active');
+        tab.classList.add('active');
+        const f = tab.dataset.filter;
+        filteredArt = f === 'all' ? [...allArt] : allArt.filter(a => a.category === f);
+        renderCluster(filteredArt, f === 'all');
+    });
+});
+
+
+/* ── Pan: X qua wrap.scrollLeft, Y qua window.scroll ── */
+(function() {
+    var wrap = document.querySelector('.cluster-wrap');
+    if (!wrap) return;
+
+    var isDragging = false, didDrag = false;
+    var startX, startY, startScrollLeft, startScrollTop;
+    var velX = 0, velY = 0, lastMX, lastMY, lastT, raf;
+    var TAP_THRESHOLD = 8;
+
+    function onDown(e) {
+        if (e.button !== undefined && e.button !== 0) return;
+        isDragging = true; didDrag = false;
+        startX = e.clientX !== undefined ? e.clientX : e.touches[0].clientX;
+        startY = e.clientY !== undefined ? e.clientY : e.touches[0].clientY;
+        startScrollLeft = wrap.scrollLeft;
+        startScrollTop  = window.scrollY;
+        velX = velY = 0;
+        lastMX = startX; lastMY = startY; lastT = Date.now();
+        cancelAnimationFrame(raf);
+    }
+
+    function onMove(e) {
+        if (!isDragging) return;
+        var cx = e.clientX !== undefined ? e.clientX : (e.touches && e.touches[0].clientX);
+        var cy = e.clientY !== undefined ? e.clientY : (e.touches && e.touches[0].clientY);
+        if (cx === undefined) return;
+        var dx = cx - startX, dy = cy - startY;
+        if (!didDrag && Math.sqrt(dx*dx + dy*dy) < TAP_THRESHOLD) return;
+        didDrag = true;
+        if (e.cancelable) e.preventDefault();
+        var now = Date.now(), dt = now - lastT || 1;
+        velX = (cx - lastMX) / dt;
+        velY = (cy - lastMY) / dt;
+        lastMX = cx; lastMY = cy; lastT = now;
+        wrap.scrollLeft = startScrollLeft - dx;
+        window.scrollTo(0, startScrollTop - dy);
+    }
+
+    function onUp() {
+        if (!isDragging) return;
+        isDragging = false;
+        if (!didDrag) return;
+        cancelAnimationFrame(raf);
+        (function glide() {
+            if (Math.abs(velX) < 0.02 && Math.abs(velY) < 0.02) return;
+            wrap.scrollLeft -= velX * 16;
+            window.scrollBy(0, -velY * 16);
+            velX *= 0.90; velY *= 0.90;
+            raf = requestAnimationFrame(glide);
+        })();
+    }
+
+    /* Mouse */
+    wrap.addEventListener('mousedown', onDown, false);
+    window.addEventListener('mousemove', onMove, false);
+    window.addEventListener('mouseup', onUp, false);
+    /* Touch — passive:false trên wrap element để preventDefault hoạt động */
+    wrap.addEventListener('touchstart', onDown, { passive: true });
+    wrap.addEventListener('touchmove',  onMove, { passive: false });
+    wrap.addEventListener('touchend',   onUp,   { passive: true });
+})();
+/* Lightbox */
+function openLB(idx) {
+    currentIdx = idx; updateLB();
+    const lb = document.getElementById('lightbox');
+    lb.style.display = 'flex';
+    requestAnimationFrame(() => lb.classList.add('active'));
+    document.body.style.overflow = 'hidden';
+}
+function closeLB() {
+    const lb = document.getElementById('lightbox');
+    lb.classList.remove('active');
+    setTimeout(() => { lb.style.display = 'none'; document.body.style.overflow = ''; }, 380);
+}
+function changeLB(step) {
+    const img = document.getElementById('lightbox-img');
+    const dir = step > 0 ? 1 : -1;
+    // slide out
+    img.style.transition = 'none';
+    img.style.transform = 'translateX(0) scale(1)';
+    img.style.opacity = '1';
+    requestAnimationFrame(() => {
+        img.style.transition = 'transform 0.26s cubic-bezier(0.4,0,1,1), opacity 0.26s';
+        img.style.transform = `translateX(${-dir * 60}px) scale(0.96)`;
+        img.style.opacity = '0';
+        setTimeout(() => {
+            currentIdx = (currentIdx + step + filteredArt.length) % filteredArt.length;
+            updateLB();
+            // slide in from opposite side
+            img.style.transition = 'none';
+            img.style.transform = `translateX(${dir * 60}px) scale(0.96)`;
+            img.style.opacity = '0';
+            requestAnimationFrame(() => {
+                img.style.transition = 'transform 0.3s cubic-bezier(0.2,0.8,0.2,1), opacity 0.3s';
+                img.style.transform = 'translateX(0) scale(1)';
+                img.style.opacity = '1';
+            });
+        }, 240);
+    });
+}
+function updateLB() {
+    const item = filteredArt[currentIdx];
+    document.getElementById('lightbox-img').src = item.file;
+    document.getElementById('lb-title').textContent = item.title;
+    document.getElementById('lb-cat').textContent   = item.category;
+    document.getElementById('lb-count').textContent = (currentIdx+1) + ' / ' + filteredArt.length;
+}
+
+document.getElementById('lightbox').addEventListener('click', closeLB);
+document.getElementById('lightbox-img').addEventListener('click', e => e.stopPropagation());
+
+/* ── Lightbox touch: pinch zoom + pan + swipe (photo-viewer style) ── */
+(function() {
+    var lb   = document.getElementById('lightbox');
+    var img  = document.getElementById('lightbox-img');
+
+    /* Trạng thái transform hiện tại */
+    var scale  = 1;
+    var tx = 0, ty = 0;          /* translation (px, trong không gian ảnh gốc) */
+    var MIN_SCALE = 1, MAX_SCALE = 5;
+
+    /* Trạng thái touch */
+    var touch1 = null, touch2 = null;  /* pointer objects */
+    var gestureStartScale = 1;
+    var gestureStartTx = 0, gestureStartTy = 0;
+    var gestureStartMidX = 0, gestureStartMidY = 0;
+    var gestureStartDist = 1;
+
+    /* Swipe detection */
+    var swipeStartX = 0, swipeStartY = 0;
+    var hasMoved = false;
+
+    /* Double-tap */
+    var lastTapTime = 0, lastTapX = 0, lastTapY = 0;
+
+    function applyTransform(animated) {
+        img.style.transition = animated
+            ? 'transform 0.25s cubic-bezier(0.2,0.8,0.2,1)'
+            : 'none';
+        img.style.transform =
+            'translate(' + tx + 'px,' + ty + 'px) scale(' + scale + ')';
+        img.style.transformOrigin = 'center center';
+    }
+
+    function clampTranslation() {
+        /* Sau khi zoom, giới hạn pan để ảnh không ra ngoài lb-box */
+        var box = img.closest('.lb-box') || lb;
+        var bw  = box.clientWidth  || window.innerWidth;
+        var bh  = box.clientHeight || window.innerHeight;
+        var iw  = img.naturalWidth  || img.clientWidth  || bw;
+        var ih  = img.naturalHeight || img.clientHeight || bh;
+
+        /* rendered image size (object-fit: contain) */
+        var aspect  = iw / ih;
+        var boxAsp  = bw / bh;
+        var rw = aspect > boxAsp ? bw : bh * aspect;
+        var rh = aspect > boxAsp ? bw / aspect : bh;
+
+        /* max translation = half of (scaled size - box size) */
+        var maxTx = Math.max(0, (rw * scale - bw) / 2);
+        var maxTy = Math.max(0, (rh * scale - bh) / 2);
+        tx = Math.max(-maxTx, Math.min(maxTx, tx));
+        ty = Math.max(-maxTy, Math.min(maxTy, ty));
+    }
+
+    function resetTransform(animated) {
+        scale = 1; tx = 0; ty = 0;
+        applyTransform(animated !== false);
+    }
+
+    function pointerDist(a, b) {
+        var dx = a.clientX - b.clientX, dy = a.clientY - b.clientY;
+        return Math.sqrt(dx*dx + dy*dy);
+    }
+    function pointerMid(a, b) {
+        return { x: (a.clientX + b.clientX) / 2,
+                 y: (a.clientY + b.clientY) / 2 };
+    }
+
+    /* Chuyển toạ độ viewport → không gian ảnh (để zoom vào đúng điểm) */
+    function viewportToImage(vx, vy) {
+        var r = img.getBoundingClientRect();
+        return { x: vx - (r.left + r.width  / 2),
+                 y: vy - (r.top  + r.height / 2) };
+    }
+
+    lb.addEventListener('touchstart', function(e) {
+        var touches = e.touches;
+
+        if (touches.length === 1) {
+            touch1 = { clientX: touches[0].clientX, clientY: touches[0].clientY, id: touches[0].identifier };
+            touch2 = null;
+            swipeStartX = touches[0].clientX;
+            swipeStartY = touches[0].clientY;
+            hasMoved = false;
+
+            /* Double-tap detection */
+            var now = Date.now();
+            var dtx = touches[0].clientX - lastTapX;
+            var dty = touches[0].clientY - lastTapY;
+            if (now - lastTapTime < 300 && Math.sqrt(dtx*dtx+dty*dty) < 40) {
+                /* Double tap: zoom in tại điểm chạm, hoặc reset nếu đã zoom */
+                if (scale > 1.2) {
+                    resetTransform();
+                } else {
+                    var pt = viewportToImage(touches[0].clientX, touches[0].clientY);
+                    scale = 2.5;
+                    tx = -pt.x * (scale - 1) / scale;
+                    ty = -pt.y * (scale - 1) / scale;
+                    clampTranslation();
+                    applyTransform(true);
+                }
+                lastTapTime = 0; return;
+            }
+            lastTapTime = now;
+            lastTapX = touches[0].clientX;
+            lastTapY = touches[0].clientY;
+
+        } else if (touches.length === 2) {
+            touch1 = { clientX: touches[0].clientX, clientY: touches[0].clientY };
+            touch2 = { clientX: touches[1].clientX, clientY: touches[1].clientY };
+            gestureStartScale = scale;
+            gestureStartTx    = tx;
+            gestureStartTy    = ty;
+            gestureStartDist  = pointerDist(touch1, touch2);
+            var mid = pointerMid(touch1, touch2);
+            gestureStartMidX  = mid.x;
+            gestureStartMidY  = mid.y;
+            hasMoved = true; /* pinch không trigger swipe */
+        }
+    }, { passive: true });
+
+    lb.addEventListener('touchmove', function(e) {
+        e.preventDefault();
+        var touches = e.touches;
+
+        if (touches.length === 2) {
+            /* ── Pinch zoom + pan đồng thời ── */
+            var t1 = { clientX: touches[0].clientX, clientY: touches[0].clientY };
+            var t2 = { clientX: touches[1].clientX, clientY: touches[1].clientY };
+            var newDist = pointerDist(t1, t2);
+            var newMid  = pointerMid(t1, t2);
+
+            /* Scale mới */
+            var newScale = Math.max(MIN_SCALE, Math.min(MAX_SCALE,
+                gestureStartScale * newDist / gestureStartDist));
+
+            /* Pan do mid-point di chuyển */
+            var dmx = newMid.x - gestureStartMidX;
+            var dmy = newMid.y - gestureStartMidY;
+
+            /* Zoom vào điểm mid ban đầu:
+               Điểm mid trong không gian ảnh gốc phải giữ nguyên vị trí viewport */
+            var imgMid = viewportToImage(gestureStartMidX, gestureStartMidY);
+            var scaleDelta = newScale / gestureStartScale;
+
+            tx = gestureStartTx * scaleDelta - imgMid.x * (scaleDelta - 1) + dmx;
+            ty = gestureStartTy * scaleDelta - imgMid.y * (scaleDelta - 1) + dmy;
+            scale = newScale;
+            clampTranslation();
+            applyTransform(false);
+
+        } else if (touches.length === 1) {
+            var dx = touches[0].clientX - swipeStartX;
+            var dy = touches[0].clientY - swipeStartY;
+            if (Math.abs(dx) > 6 || Math.abs(dy) > 6) hasMoved = true;
+
+            if (scale > 1.05) {
+                /* Pan ảnh khi đã zoom */
+                if (!touch1) return;
+                var ddx = touches[0].clientX - touch1.clientX;
+                var ddy = touches[0].clientY - touch1.clientY;
+                tx += ddx; ty += ddy;
+                touch1 = { clientX: touches[0].clientX, clientY: touches[0].clientY };
+                clampTranslation();
+                applyTransform(false);
+            }
+            /* Nếu scale = 1: không làm gì, để touchend xử lý swipe */
+        }
+    }, { passive: false });
+
+    lb.addEventListener('touchend', function(e) {
+        var remaining = e.touches.length;
+
+        if (remaining === 1) {
+            /* Một ngón còn lại sau pinch: reset gesture baseline */
+            touch1 = { clientX: e.touches[0].clientX, clientY: e.touches[0].clientY };
+            touch2 = null;
+            gestureStartScale = scale;
+            gestureStartTx = tx; gestureStartTy = ty;
+            swipeStartX = e.touches[0].clientX;
+            swipeStartY = e.touches[0].clientY;
+            return;
+        }
+
+        if (remaining > 0) return;
+
+        /* Tất cả ngón thả ra */
+        var dx = e.changedTouches[0].clientX - swipeStartX;
+        var dy = e.changedTouches[0].clientY - swipeStartY;
+
+        /* Bounce-back nếu scale < 1 */
+        if (scale < 1) { resetTransform(); return; }
+
+        /* Khi đang zoom: không swipe */
+        if (scale > 1.05) {
+            touch1 = null; touch2 = null;
+            return;
+        }
+
+        if (!hasMoved) {
+            /* Tap thuần: không làm gì, click tự fire */
+            return;
+        }
+
+        /* Swipe up → close */
+        if (dy < -60 && Math.abs(dx) < 80) { closeLB(); return; }
+
+        /* Swipe horizontal → next/prev */
+        if (Math.abs(dx) > 50 && Math.abs(dy) < 80) {
+            changeLB(dx < 0 ? 1 : -1);
+        }
+
+        touch1 = null; touch2 = null;
+    }, { passive: true });
+
+    /* Reset zoom khi chuyển ảnh
+       Quan trọng: reset TRƯỚC khi changeLB gốc chạy slide animation
+       Và reset lại SAU khi ảnh mới load xong để chắc chắn */
+    var origChangeLB = window.changeLB;
+    window.changeLB = function(step) {
+        /* Reset state variables ngay */
+        scale = 1; tx = 0; ty = 0;
+        /* Xóa transform inline để slide animation của changeLB gốc không bị ảnh hưởng */
+        img.style.transition = 'none';
+        img.style.transform  = '';
+        img.style.transformOrigin = '';
+        /* Chạy changeLB gốc (slide animation) */
+        if (origChangeLB) origChangeLB(step);
+        /* Sau khi ảnh mới load: đảm bảo scale = 1 */
+        img.onload = (function(prev) {
+            return function() {
+                scale = 1; tx = 0; ty = 0;
+                if (prev) prev.call(img);
+            };
+        })(img.onload);
+    };
+
+    /* Reset zoom khi đóng lightbox */
+    var origCloseLB = window.closeLB;
+    window.closeLB = function() {
+        scale = 1; tx = 0; ty = 0;
+        img.style.transition = 'none';
+        img.style.transform  = '';
+        img.style.transformOrigin = '';
+        if (origCloseLB) origCloseLB();
+    };
+
+    /* Thêm: reset zoom khi lightbox mở ảnh mới (openLB) */
+    var origOpenLB = window.openLB;
+    window.openLB = function(idx) {
+        scale = 1; tx = 0; ty = 0;
+        img.style.transition = 'none';
+        img.style.transform  = '';
+        img.style.transformOrigin = '';
+        touch1 = null; touch2 = null;
+        if (origOpenLB) origOpenLB(idx);
+    };
+})();
+document.addEventListener('keydown', e => {
+    if (!document.getElementById('lightbox').classList.contains('active')) return;
+    if (e.key === 'ArrowLeft')  changeLB(-1);
+    if (e.key === 'ArrowRight') changeLB(1);
+    if (e.key === 'Escape')     closeLB();
+});
+
+/* ── Water Background + Mouse Ripple  (RPi3-optimised) ────────────
+   Performance budget (RPi3 ~16ms/frame):
+   · Caustic buffer 80×50 px, recomputed every OTHER frame  → ~6ms
+   · Max 8 ripple rings, throttle 150ms                      → ~1ms
+   · 18 particles, gradient cached on alpha change           → ~2ms
+   · No CSS blur filter (expensive on VideoCore IV)           → saved
+   · requestAnimationFrame with frame-skip for caustic        → halved
+────────────────────────────────────────────────────────────────── */
+(function() {
+    var canvas, ctx, W, H;
+    var t = 0, frameCount = 0;
+    var scrollY = 0, lastScrollY = 0;
+    var particles = [];
+    var ripples   = [];
+
+    /* ── Caustic buffer — kept SMALL for RPi3 ── */
+    var BW = 80, BH = 50;
+    var offscreen, offCtx, imgData, pix;
+    var vigGrad = null;
+
+    function rnd(a, b) { return a + Math.random() * (b - a); }
+
+    /* 4 waves only (was 6) — halves trig cost */
+    var WAVES = [
+        [0.030, 0.021, 0.55, 0.77],
+        [0.019, 0.038, 0.70, 0.52],
+        [0.045, 0.015, 0.40, 1.10],
+        [0.013, 0.050, 0.85, 0.38]
+    ];
+
+    function field(x, y, time) {
+        var v = 0;
+        for (var i = 0; i < 4; i++) {
+            var w = WAVES[i];
+            v += Math.sin(x * w[0] + y * w[1] + time * w[2] + w[3]);
+        }
+        return v;
+    }
+
+    function caustic(x, y, time) {
+        var eps = 1.0;
+        var c  = field(x, y, time);
+        var gx = field(x + eps, y,       time) - c;
+        var gy = field(x,       y + eps, time) - c;
+        var g2 = (gx*gx + gy*gy) / (4 * WAVES.length * WAVES.length * 0.04);
+        return Math.pow(Math.min(g2, 1.0), 0.7);
+    }
+
+    function writePixel(idx, v) {
+        /* Navy → cyan-blue, sharp hotspot */
+        var r = 4  + v * 18;
+        var g = 14 + v * 112;
+        var b = 38 + v * 158;
+        if (v > 0.68) {
+            var ex = (v - 0.68) / 0.32;
+            r += ex * 130; g += ex * 145; b += ex * 100;
+        }
+        pix[idx]   = r < 255 ? r : 255;
+        pix[idx+1] = g < 255 ? g : 255;
+        pix[idx+2] = b < 255 ? b : 255;
+        pix[idx+3] = 255;
+    }
+
+    /* ── Ripple — chill settings ── */
+    var R_MAX     = 160;    /* max radius */
+    var R_SPEED   = 0.8;    /* expansion speed */
+    var R_OPACITY = 0.26;   /* opacity */
+    var R_COLOR   = '148,217,255';
+    var R_THROTTLE = 200;   /* ms between ripples */
+    var R_MAX_COUNT = 3;    /* max concurrent */
+    var lastRippleT = 0;
+
+    function Ripple(x, y) {
+        this.x  = x; this.y = y;
+        this.r  = 3;
+        this.op = R_OPACITY;
+        this.opStep = (R_SPEED / (R_MAX - 3)) / 2;
+    }
+    Ripple.prototype.tick = function() {
+        this.r  += R_SPEED;
+        this.op -= this.opStep;
+    };
+    Ripple.prototype.draw = function() {
+        if (this.op <= 0) return;
+        /* Draw diamond (rotated square) instead of circle */
+        var r = this.r;
+        ctx.save();
+        ctx.translate(this.x, this.y);
+        ctx.rotate(Math.PI / 4);   /* 45° → square becomes diamond */
+        ctx.beginPath();
+        ctx.rect(-r, -r, r * 2, r * 2);
+        ctx.strokeStyle = 'rgba(' + R_COLOR + ',' + this.op.toFixed(3) + ')';
+        ctx.lineWidth   = 1.0;
+        ctx.stroke();
+        ctx.restore();
+    };
+
+    /* ── Particles — 18 only, no gradient cache needed at this count ── */
+    function makeParticle() {
+        return {
+            x: rnd(0, W||1000), y: rnd(0, (H||600) * 1.3),
+            r: rnd(1.0, 2.2),
+            a: rnd(0, 0.30),
+            da: rnd(0.0015, 0.006) * (Math.random() > 0.5 ? 1 : -1),
+            vx: rnd(-0.03, 0.03),
+            vy: rnd(-0.015, 0.015),
+            par: rnd(0.05, 0.25),
+        };
+    }
+
+    function initOffscreen() {
+        offscreen       = document.createElement('canvas');
+        offscreen.width = BW; offscreen.height = BH;
+        offCtx          = offscreen.getContext('2d');
+        imgData         = offCtx.createImageData(BW, BH);
+        pix             = imgData.data;
+    }
+
+    var lastW = 0;
+    function resize() {
+        var newW = window.innerWidth;
+        var newH = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+        canvas.width  = newW;
+        canvas.height = newH;
+        W = newW; H = newH;
+        /* Rebuild vignette mỗi lần (nhẹ) */
+        vigGrad = ctx.createLinearGradient(0, 0, 0, H);
+        vigGrad.addColorStop(0,   'rgba(2,6,18,0.35)');
+        vigGrad.addColorStop(0.5, 'rgba(0,0,0,0)');
+        vigGrad.addColorStop(1,   'rgba(2,6,18,0.4)');
+        /* Chỉ rebuild particles khi WIDTH thay đổi >50px (xoay màn hình) */
+        /* Không rebuild khi chỉ H thay đổi do iPhone browser bar */
+        if (Math.abs(newW - lastW) > 50) {
+            particles = [];
+            for (var i = 0; i < 18; i++) particles.push(makeParticle());
+            lastW = newW;
+        }
+    }
+
+    function drawAll() {
+        requestAnimationFrame(drawAll);
+        t += 0.006;    /* slower time = gentler movement */
+        frameCount++;
+
+        var sv  = scrollY - lastScrollY;
+        lastScrollY = scrollY;
+        var par = scrollY * 0.03 + sv * 0.3;
+
+        ctx.clearRect(0, 0, W, H);
+
+        /* ── 1. Caustic — recompute every OTHER frame ── */
+        if (frameCount % 2 === 0) {
+            var shift = par / H * BH;
+            for (var py = 0; py < BH; py++) {
+                var wy = py + shift;
+                for (var px = 0; px < BW; px++) {
+                    writePixel((py * BW + px) * 4, caustic(px, wy, t));
+                }
+            }
+            offCtx.putImageData(imgData, 0, 0);
+        }
+        ctx.imageSmoothingEnabled = true;
+        ctx.drawImage(offscreen, 0, 0, W, H);
+
+        /* ── 2. Vignette (cached, rebuilt only on resize) ── */
+        if (vigGrad) { ctx.fillStyle = vigGrad; ctx.fillRect(0, 0, W, H); }
+
+        /* ── 3. Ripple rings ── */
+        for (var ri = ripples.length - 1; ri >= 0; ri--) {
+            ripples[ri].tick();
+            ripples[ri].draw();
+            if (ripples[ri].op <= 0) ripples.splice(ri, 1);
+        }
+
+        /* ── 4. Particles ── */
+        for (var i = 0; i < particles.length; i++) {
+            var p = particles[i];
+            p.a += p.da;
+            if (p.a > 0.35) { p.a = 0.35; p.da = -Math.abs(p.da) * rnd(0.9, 1.1); }
+            if (p.a < 0)    { p.a = 0;     p.da =  Math.abs(p.da) * rnd(0.9, 1.1);
+                              p.x = rnd(0, W); p.y = rnd(0, H * 1.3); }
+            p.x += p.vx; p.y += p.vy;
+            if (p.x < 0) p.x = W; if (p.x > W) p.x = 0;
+            var py2 = p.y; /* No parallax — fixes mobile jitter */
+            if (py2 < -15 || py2 > H + 15 || p.a < 0.02) continue;
+
+            /* Draw diamond particle with soft glow */
+            var sr = p.r * 2.8;
+            /* Glow halo (circle, cheap) */
+            var g  = ctx.createRadialGradient(p.x, py2, 0, p.x, py2, sr * 2.2);
+            g.addColorStop(0,   'rgba(195,238,255,' + (p.a * 0.28).toFixed(2) + ')');
+            g.addColorStop(1,   'rgba(80,160,230,0)');
+            ctx.fillStyle = g;
+            ctx.beginPath(); ctx.arc(p.x, py2, sr * 2.2, 0, 6.283); ctx.fill();
+            /* Diamond shape */
+            ctx.save();
+            ctx.translate(p.x, py2);
+            ctx.rotate(Math.PI / 4);
+            ctx.fillStyle = 'rgba(195,238,255,' + (p.a * 0.7).toFixed(2) + ')';
+            ctx.fillRect(-sr, -sr, sr * 2, sr * 2);
+            ctx.restore();
+        }
+    }
+
+    function startWater() {
+        canvas = document.getElementById('bg-canvas');
+        if (!canvas) return;
+        ctx = canvas.getContext('2d');
+        initOffscreen();
+        resize();
+
+        /* visualViewport tránh iPhone browser bar gây resize liên tục */
+        if (window.visualViewport) {
+            window.visualViewport.addEventListener('resize', resize, { passive: true });
+        } else {
+            window.addEventListener('resize', resize, { passive: true });
+        }
+        window.addEventListener('scroll', function() {
+            scrollY = window.scrollY || window.pageYOffset;
+        }, { passive: true });
+
+        /* Mouse → ripple, throttled & capped */
+        window.addEventListener('mousemove', function(e) {
+            var now = Date.now();
+            if (now - lastRippleT < R_THROTTLE) return;
+            if (ripples.length >= R_MAX_COUNT)  return;
+            lastRippleT = now;
+            ripples.unshift(new Ripple(e.clientX, e.clientY));
+        }, { passive: true });
+
+        /* Touch → ripple, chỉ khi không đang scroll dọc */
+        var touchStartY = 0, touchScrolling = false;
+        window.addEventListener('touchstart', function(e) {
+            touchStartY = e.touches[0].clientY;
+            touchScrolling = false;
+        }, { passive: true });
+        window.addEventListener('touchmove', function(e) {
+            if (Math.abs(e.touches[0].clientY - touchStartY) > 10) { touchScrolling = true; return; }
+            var now = Date.now();
+            if (now - lastRippleT < R_THROTTLE * 2) return;
+            if (ripples.length >= R_MAX_COUNT) return;
+            lastRippleT = now;
+            ripples.unshift(new Ripple(e.touches[0].clientX, e.touches[0].clientY));
+        }, { passive: true });
+
+        drawAll();
+        canvas.style.transition = 'opacity 1.5s ease';
+        canvas.style.opacity    = '1';
+    }
+
+    var mo = new MutationObserver(function(ms) {
+        ms.forEach(function(m) {
+            if (m.target.classList.contains('loaded')) {
+                mo.disconnect();
+                setTimeout(startWater, 100);
+            }
+        });
+    });
+    mo.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+})();
+
+restoreLang();
+init();
+</script>
+</body>
+</html>
