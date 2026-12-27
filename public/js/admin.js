@@ -125,23 +125,44 @@
       return;
     }
 
+    const spotlightId = arts.find((a) => a.spotlight)?.id || arts[0]?.id;
     grid.innerHTML = arts
       .map(
-        (art) => `
-      <div class="admin-art-item">
+        (art) => {
+          const isSpot = art.id === spotlightId;
+          return `
+      <div class="admin-art-item" style="${isSpot ? 'border-color: var(--border-gold);' : ''}">
         <img src="${escapeHtml(art.image)}" alt="${escapeHtml(art.title)}" />
         <div class="admin-art-body">
           <div class="admin-art-title">${escapeHtml(art.title)}</div>
           <div class="admin-art-meta">${escapeHtml(art.category)} • ${escapeHtml(art.year || '')}</div>
+          <button type="button" class="btn ${isSpot ? 'btn-primary' : 'btn-secondary'} btn-sm" style="width:100%;margin-top:6px;" data-spot-art="${escapeHtml(art.id)}" ${isSpot ? 'disabled' : ''}>
+            ${isSpot ? '★ Đang hiện to (Spotlight)' : '☆ Chọn hiện to'}
+          </button>
           <div class="admin-art-actions">
             <button type="button" class="btn btn-secondary btn-sm" data-edit-art="${escapeHtml(art.id)}">Sửa</button>
             <button type="button" class="btn btn-danger btn-sm" data-del-art="${escapeHtml(art.id)}">Xóa</button>
           </div>
         </div>
       </div>
-    `
+    `;
+        }
       )
       .join('');
+
+    grid.querySelectorAll('[data-spot-art]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const id = btn.dataset.spotArt;
+        try {
+          await apiFetch(`/api/artworks/${id}/spotlight`, { method: 'PUT' });
+          siteData.artworks = siteData.artworks.map((a) => ({ ...a, spotlight: a.id === id }));
+          renderArtworksTab();
+          showToast('Đã chọn tranh này hiện to trên Gallery!');
+        } catch (err) {
+          showToast(err.message);
+        }
+      });
+    });
 
     grid.querySelectorAll('[data-edit-art]').forEach((btn) => {
       btn.addEventListener('click', () => startEditArtwork(btn.dataset.editArt));

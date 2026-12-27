@@ -326,6 +326,24 @@ app.put('/api/artworks/:id', requireAuth, async (req, res, next) => {
   }
 });
 
+app.put('/api/artworks/:id/spotlight', requireAuth, async (req, res, next) => {
+  try {
+    const db = req.db;
+    const exists = db.artworks.some((a) => a.id === req.params.id);
+    if (!exists) {
+      return res.status(404).json({ error: 'Không tìm thấy tác phẩm.' });
+    }
+    db.artworks = db.artworks.map((a) => ({
+      ...a,
+      spotlight: a.id === req.params.id
+    }));
+    await writeDb(db);
+    res.json({ ok: true, spotlightId: req.params.id });
+  } catch (err) {
+    next(err);
+  }
+});
+
 app.delete('/api/artworks/:id', requireAuth, async (req, res, next) => {
   try {
     const db = req.db;

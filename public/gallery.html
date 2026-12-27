@@ -403,8 +403,14 @@ async function init() {
             file: a.image,
             thumb: a.thumb || a.image,
             title: a.title || '',
-            category: a.category || ''
+            category: a.category || '',
+            spotlight: Boolean(a.spotlight)
         }));
+        const spotIdx = allArt.findIndex(a => a.spotlight);
+        if (spotIdx > 0) {
+            const [spotItem] = allArt.splice(spotIdx, 1);
+            allArt.unshift(spotItem);
+        }
         filteredArt = [...allArt];
         renderCluster(filteredArt, true);
     } catch(e) { console.error(e); }
